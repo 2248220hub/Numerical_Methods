@@ -19,6 +19,9 @@ quantity in Python and Fortran.
 | `Lab 2/` | laboratory: the CMB power spectrum of Planck 70/100 GHz maps — Colab notebook, figures, block-by-block page (the professor's `Codes/`, `data/` and `Solved Tasks/` stay as they are) |
 | `12. Bayesian Inference/` | probability, Bayes, likelihood and Fisher matrix, priors, posterior summaries, grids |
 | `13. Monte Carlo Methods/` | hit-or-miss, sample mean, curse of dimension, sampling, importance sampling |
+| `14. Markov chain Monte Carlo/` | Markov chains, detailed balance, Metropolis–Hastings, proposal scale, burn-in and R̂, autocorrelation and N_eff, Goodman–Weare (emcee), Gibbs |
+| `Lab 3/` | laboratory: random numbers serial and parallel — LCG/RANDU, ran2/ran3 in Fortran 2008, the course module `kiss`, SPRNG + MPI examples, leapfrog MPI, OpenMP streams, counter-based (Philox) |
+| `Lab 3 Resources/` | the professor's original material for Lab 3 (KISS, RNG F77/F90, SPRNG examples), kept as given |
 | `Hyperspectral Project/` | one data cube analysed with every method: scripts, synthetic data, downloader, figures |
 | `assets/` | shared style, site logic, plotting helpers, the course map (`assets/js/course.js`) |
 
@@ -46,6 +49,15 @@ project part starts with a link back to the theory.
     gfortran -O2 ring_fft.f90 -I/usr/include -lfftw3 -o ring_fft && ./ring_fft   # after beam_to_map.py
     cd "Lab 2" && jupyter notebook Lab2_Planck_power_spectrum.ipynb             # needs Lab 2/data (113 MB)
 
+    cd "14. Markov chain Monte Carlo/code" && python mcmc_knee.py   # pip install emcee
+    gfortran -O2 mh_knee.f90 -o mh_knee && ./mh_knee              # after mcmc_knee.py
+
+    cd "Lab 3/code"
+    gfortran -std=f2008 -O2 kiss.f90 test_kiss.f90 -o test_kiss && ./test_kiss
+    gfortran -std=f2008 -O2 kiss.f90 tasks_1_2_3.f90 -o tasks && ./tasks
+    mpif90 -O2 pi_mpi_leapfrog.f90 -o pi_mpi && mpirun -np 4 ./pi_mpi            # Open MPI
+    python pi_streams.py && python counter_repro.py
+
 FFTW: `sudo apt install libfftw3-dev` (Linux), `brew install fftw` (macOS).
 LAPACK/BLAS (lessons 4–5): `sudo apt install liblapack-dev` (Linux), `brew install lapack` (macOS).
 
@@ -57,7 +69,11 @@ for the widgets, written to `lab2_data.js`) and `lab2_widgets.js` — `Lab 2/lab
     cd _source && python build.py            # all pages
     python build.py 07 HSI                   # only some
 
-Source macros: `<x-f name tag>tex<note><py><f90></x-f>` (formula with code), `<x-code py="file.py" f90="file.f90"/>`
+Home page: `_source/home.html` + `assets/js/home.js` (facts, the walker animation, the bookshelf built from `course.js`;
+set `short` for the sidebar/spine name and `shelf` to put a lab in a topic's bookcase).
+
+Source macros: `<x-f name tag>tex<note><py><f90></x-f>` (formula with code), `<x-steps title><step>…</x-steps>`,
+`<x-mcq id answer><opt>…<why>…</x-mcq>`, `<x-think>…</x-think>`, `UI.player(root, {duration|steps, on})` for animations, `<x-code py="file.py" f90="file.f90"/>`
 (code from the lesson's `code/` folder), `<x-ex id ans tol lvl>question<hint><sol></x-ex>` (checked exercise),
 `<x-hsi to="sN">text</x-hsi>` (link to project part N), `<x-back href>text</x-back>` (link back to a lesson),
 `<x-lab href>text</x-lab>` (link forward to a laboratory page).

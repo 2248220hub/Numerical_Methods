@@ -147,6 +147,36 @@ def expand(body, codedir):
                 f'<span><small>THE LABORATORY · OPEN THE LAB PAGE</small>{m.group(2).strip()}</span>'
                 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>')
     body = re.sub(r'<x-lab href="([^"]+)">(.*?)</x-lab>', x_lab, body, flags=re.S)
+    def attr(attrs, k, d=""):
+        m = re.search(rf'{k}="([^"]*)"', attrs)
+        return m.group(1) if m else d
+
+    def x_steps(m):   # animated step-by-step reveal (classbook engine)
+        attrs, inner = m.group(1), m.group(2)
+        lis = "".join(f"<li>{s.strip()}</li>" for s in re.findall(r"<step>(.*?)</step>", inner, re.S))
+        start = ' data-start="all"' if attr(attrs, "start") == "all" else ""
+        ic = ICONS["steps"].replace("<svg ", '<svg width="14" height="14" ', 1)
+        return (f'<div class="xsteps" data-delay="{attr(attrs, "delay", "1.6")}"{start}><div class="xs-h">{ic}'
+                f'<span>{attr(attrs, "title", "STEP BY STEP").upper()}</span><span class="sp"></span><span class="xs-n"></span></div><ol>{lis}</ol>'
+                '<div class="xs-btns"><button class="btn xs-prev">◀</button><button class="btn primary xs-next">next step ▶</button>'
+                '<button class="btn xs-play">▶ play</button><button class="btn xs-all">show all</button></div></div>')
+
+    def x_mcq(m):     # multiple-choice quick check (classbook engine)
+        attrs, inner = m.group(1), m.group(2)
+        why = re.search(r"<why>(.*?)</why>", inner, re.S)
+        opts = re.findall(r'<opt(?: id="([^"]*)")?>(.*?)</opt>', inner, re.S)
+        q = re.sub(r"<(opt|why)[^>]*>.*?</\1>", "", inner, flags=re.S).strip()
+        bt = "".join(f'<button class="mcq-o" data-k="{oid or chr(97 + i)}"><i>{(oid or chr(97 + i)).upper()}</i><span>{t.strip()}</span></button>'
+                     for i, (oid, t) in enumerate(opts))
+        out = (f'<div class="ex mcq" id="{attr(attrs, "id")}" data-mcq="{attr(attrs, "answer", "a")}"><div class="ex-h">QUICK CHECK <span class="lvl">{attr(attrs, "lvl", "Basic")}</span></div>'
+               f'<div class="ex-q">{q}</div><div class="mcq-opts">{bt}</div><span class="ex-res"></span>')
+        if why:
+            out += f'<details class="mcq-why"><summary>Why</summary>{why.group(1).strip()}</details>'
+        return out + "</div>"
+
+    body = re.sub(r"<x-steps([^>]*)>(.*?)</x-steps>", x_steps, body, flags=re.S)
+    body = re.sub(r"<x-mcq([^>]*)>(.*?)</x-mcq>", x_mcq, body, flags=re.S)
+    body = re.sub(r"<x-think>(.*?)</x-think>", lambda m: f'<div class="oral">{m.group(1).strip()}</div>', body, flags=re.S)
     body = re.sub(r"<x-ex([^>]*)>(.*?)</x-ex>", x_ex, body, flags=re.S)
     return body
 
@@ -239,6 +269,8 @@ PAGES = {
     "11": ("Sampling on the Sphere", "content11.html", "lesson11.js", "11. Sampling on the Sphere", None),
     "L2": ("Planck power spectrum laboratory", "contentL2.html", "lab2.js", "Lab 2", "Lab 2 · "),
     "13": ("Monte Carlo Methods", "content13.html", "lesson13.js", "13. Monte Carlo Methods", None),
+    "14": ("Markov chain Monte Carlo", "content14.html", "lesson14.js", "14. Markov chain Monte Carlo", None),
+    "L3": ("Random numbers in parallel", "contentL3.html", "lab3.js", "Lab 3", "Lab 3 · "),
     "HSI": ("Hyperspectral Project", "contentHSI.html", "hsi.js", "Hyperspectral Project", "Project · "),
 }
 

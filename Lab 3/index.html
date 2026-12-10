@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 3 · Random numbers in parallel · Comp Astro</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='14' fill='%23cfe3b2' stroke='%231d1b18' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("cma.theme"))||"light"}catch(e){}</script>
+</head>
+<body data-unit="L3" data-root="../">
+<header class="topbar">
+  <button class="iconbtn burger" data-act="burger" aria-label="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="../index.html"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15.5" fill="none" stroke="currentColor" stroke-width="2.5"/>
+<ellipse cx="20" cy="20" rx="19" ry="6.5" fill="none" stroke="currentColor" stroke-width="2.2" transform="rotate(-24 20 20)"/>
+<circle cx="20" cy="20" r="6" fill="#cfe3b2" stroke="currentColor" stroke-width="2.2"/><circle cx="35" cy="11.5" r="2.6" fill="#e6824c" stroke="currentColor" stroke-width="1.5"/></svg><span>Comp <mark>Astro</mark></span></a>
+  <nav class="tabs"><a class="tab on" data-view="learn" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5.5C5 4 8.5 4 12 6c3.5-2 7-2 10-.5V19c-3-1.5-6.5-1.5-10 .5-3.5-2-7-2-10-.5z"/><path d="M12 6v13.5"/></svg><span>Learn</span></a><a class="tab" data-view="practice" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>Practice</span></a><a class="tab" data-view="code" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M2.5 8.5h19M7 13l-2 2 2 2M11 17h5"/></svg><span>Code Lab</span></a><a class="tab" data-view="sheet" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17.5h7M17.5 14v7"/></svg><span>Cheatsheet</span></a></nav>
+  <div class="search" data-act="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Search lessons &amp; formulas…</span><kbd>Ctrl K</kbd></div>
+  <div class="topkeys"><span class="stepk"><span class="kbd">←</span><span class="kbd">→</span> step ·</span> hover symbols</div>
+  <button class="iconbtn" data-act="theme" aria-label="dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+  <div class="credit"><div class="av">∑</div><div>open study guide<b>numerical methods</b></div></div>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="tree"></nav><div class="progress"></div></aside>
+  <main class="main">
+    <div class="stepper learnonly"><div class="stepper-h">IN THIS LESSON <small id="stepper-n"></small></div><div class="dots"></div></div>
+    <div class="card">
+      <div class="crumbs"><span>Lab 3 · Random numbers in parallel</span><span class="sep">/</span><span id="crumb-sub"></span></div>
+      <div class="learnonly">
+        <div class="titlebar"><h1 id="title"></h1>
+          <div class="badges"><span class="badge y" id="b-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> </span><span class="badge g" id="b-level"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="15" width="3.2" height="6" rx="1"/><rect x="8.5" y="11" width="3.2" height="10" rx="1"/><rect x="14" y="7" width="3.2" height="14" rx="1"/><rect x="19.5" y="3" width="2.5" height="18" rx="1" opacity=".35"/></svg> </span><span class="badge p" id="b-steps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg> </span></div>
+        </div>
+        <p class="subtitle" id="subtitle"></p>
+        <!-- ================================================================== 1 -->
+<section class="lesson" data-title="Pseudo-random numbers and LCGs" data-short="PRNG & LCG" data-badge="CONCEPT" data-time="25 min" data-level="Beginner"
+  data-sub="A deterministic rule that produces numbers which look random: state, seed, period — and the simplest family, the linear congruential generator.">
+  <div class="stage" data-widget="lcgclock"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Lectures 13 and 14 used millions of random numbers. A computer cannot produce randomness: it runs a <b>rule</b> that maps a hidden state to the next state, and prints a number from it.</p><p>The widget runs the smallest rule there is, a congruential generator with m = 16, on a clock: watch it come back to where it started.</p></div>
+    <div class="s-key">A pseudo-random generator is a finite-state machine: after at most “number of states” steps it repeats. Good generators make that cycle astronomically long and the numbers in it pass statistical tests.</div>
+    <ul class="s-learn"><li>Objectives of the laboratory</li><li>State, seed, period, output</li><li>The LCG and the Hull–Dobell theorem</li><li>Why m = 2³¹ was popular</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">OBJECTIVES</span>What this laboratory is for</h2>
+    <p>Every Monte Carlo result of the course (π by darts, the MCMC chains of Lesson 14, a simulated sky) is only as good as its random numbers. By the end you should be able to:</p>
+    <ol><li>judge a generator by its <b>period</b>, its <b>state</b> and its known defects;</li>
+      <li>initialise the Fortran intrinsic generator correctly, save and restore its state, and know what <code>RANDOM_INIT</code> does;</li>
+      <li>use the course module <code>kiss</code> to get the <b>same</b> numbers with any compiler;</li>
+      <li>recognise the naïve seeding mistakes of a parallel code;</li>
+      <li>give each process its own stream (SPRNG with MPI, NumPy <code>spawn</code>, leapfrog, counters), and check that adding processes reduces the Monte Carlo error.</li></ol>
+    <p>Languages: <b>Fortran 2008</b> (intrinsic generator, module <code>kiss</code>, SPRNG, MPI, OpenMP) and <b>Python</b> (NumPy) to check every number.</p>
+
+    <h2><span class="lv basic">BASIC</span>State, seed, period</h2>
+    <p>A pseudo-random number generator (PRNG) has a <b>state</b> s (a few integers), a <b>transition</b> s<sub>k+1</sub> = T(s<sub>k</sub>) and an <b>output</b> u<sub>k</sub> = G(s<sub>k</sub>) ∈ [0, 1). The <b>seed</b> is the initial state. With b bits of state there are at most 2<sup>b</sup> states, so the sequence is eventually periodic: the <b>period</b> is the length of the cycle. Same seed ⇒ same sequence: this is what makes a simulation <b>reproducible</b>, and it is a feature, not a defect.</p>
+    <h2><span class="lv basic">BASIC</span>Linear congruential generators</h2>
+    <div class="formula" data-name="Linear congruential generator (Lehmer 1949)"><div class="f-head"><span class="t">LCG</span>Linear congruential generator (Lehmer 1949)<span class="hint">hover the symbols ↓</span></div><div class="tex">\h{xk}{x_{k+1}} = (\h{a}{a}\,x_k + \h{c}{c}) \bmod \h{m}{m},\qquad \h{uk}{u_k}=x_k/m</div><div class="f-note"><b>Hull–Dobell theorem</b>: the period is the full m (every value 0…m−1 appears) if and only if (1) c and m are coprime, (2) a − 1 is divisible by every prime factor of m, (3) a − 1 is divisible by 4 if m is. For m = 2<sup>k</sup>: c odd and a ≡ 1 (mod 4). With c = 0 (multiplicative LCG) the period is at most m − 1 and needs m prime and a a primitive root.</div><div class="codebox"><div class="cb-tabs"><button data-lang="py" data-file="" class="on">Python</button><button data-lang="f90" data-file="" class="">Fortran</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="py"><code>x = (a * x + c) % m          # Python ints never overflow
+u = x / m</code></pre><pre data-lang="f90" hidden><code>x = mod(a*x + c, m)          ! integer(int64): a*x must not overflow!
+u = real(x, real64) / m</code></pre></div></div>
+    <p>Measured on the m = 16 clock (<code>lcg_randu.py</code>): a = 5, c = 3 → period 16; a = 5, c = 2 (c even) → 8; a = 3, c = 3 (a − 1 = 2 not divisible by 4) → 8; a = 13, c = 1 → 16.</p>
+    <div class="ex" id="eL3-1a" data-ans="8"><div class="ex-h">EXERCISE <span class="lvl">Basic</span></div><div class="ex-q">LCG with a = 5, c = 3, m = 16, seed x₀ = 1. What is x₁?</div><div class="ex-in"><input placeholder="your answer"> <button class="btn go check">Check</button><span class="ex-res"></span></div><details><summary>Hint</summary>(5·1 + 3) mod 16.</details><details><summary>Full solution</summary>8. Then x₂ = (40 + 3) mod 16 = 11.</details></div>
+    <div class="ex mcq" id="qL3-1" data-mcq="c"><div class="ex-h">QUICK CHECK <span class="lvl">Basic</span></div><div class="ex-q">A generator keeps 32 bits of state. What is the largest possible period?</div><div class="mcq-opts"><button class="mcq-o" data-k="a"><i>A</i><span>2³¹</span></button><button class="mcq-o" data-k="b"><i>B</i><span>unlimited, if the rule is good</span></button><button class="mcq-o" data-k="c"><i>C</i><span>2³² (the number of distinct states)</span></button></div><span class="ex-res"></span><details class="mcq-why"><summary>Why</summary>After at most 2³² steps some state must repeat, and from then on the sequence repeats too. A longer period needs more state: MT19937 keeps 19937 bits.</details></div>
+  </div>
+</section>
+
+<!-- ================================================================== 2 -->
+<section class="lesson" data-title="RANDU: random numbers fall in the planes" data-short="RANDU" data-badge="CORE" data-time="20 min" data-level="Intermediate"
+  data-sub="An LCG used for a decade on IBM machines, whose triples lie on just 15 planes — invisible in 1-D histograms, obvious in 3-D.">
+  <div class="stage" data-widget="randu"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>RANDU passed the simple tests of its time: its histogram is flat and consecutive pairs look fine. Look at <b>triples</b> (u<sub>k</sub>, u<sub>k+1</sub>, u<sub>k+2</sub>) as points in a cube and rotate it: from the right angle the cloud collapses onto 15 planes.</p><p>Marsaglia (1968) proved that every LCG has this structure; for good choices the planes are many and close together.</p></div>
+    <div class="s-key">A flat histogram is necessary, not sufficient. Correlations between consecutive numbers are what ruin a simulation — test in many dimensions.</div>
+    <ul class="s-learn"><li>The RANDU recurrence</li><li>Why a² = 6a − 9 gives 15 planes</li><li>Marsaglia's theorem</li><li>Park–Miller and Schrage's trick</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv core">CORE</span>The recurrence</h2>
+    <div class="formula" data-name="RANDU"><div class="f-head"><span class="t">DO NOT USE</span>RANDU<span class="hint">hover the symbols ↓</span></div><div class="tex">x_{k+1} = 65539\,x_k \bmod 2^{31},\qquad 65539 = 2^{16}+3</div><div class="f-note">c = 0 and m = 2³¹: the period is only 2²⁹ (measured from seed 1). Fast on 1960s hardware (a shift and an add). Results of simulations run with it in the 1960s–70s had to be revisited.</div></div>
+    <div class="xsteps" data-delay="1.6"><div class="xs-h"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>WHY THE TRIPLES LIE ON 15 PLANES</span><span class="sp"></span><span class="xs-n"></span></div><ol><li>Square the multiplier: \(a^2 = (2^{16}+3)^2 = 2^{32} + 6\cdot 2^{16} + 9\).</li><li>Modulo 2³¹ the term 2³² vanishes: \(a^2 \equiv 6\cdot 2^{16}+9 = 6(2^{16}+3) - 9 = 6a - 9\).</li><li>So \(x_{k+2} = a^2 x_k \equiv 6a\,x_k - 9x_k \equiv 6x_{k+1} - 9x_k \pmod{2^{31}}\).</li><li>Divide by 2³¹: \(9u_k - 6u_{k+1} + u_{k+2}\) is an <b>integer</b> for every k.</li><li>With u ∈ [0, 1) that integer lies between −6 + 1 and 9 + 1, i.e. in {−5, …, 9}: <b>15 values, 15 parallel planes</b>. Measured on 30 000 triples: exactly these 15 values, distance from an integer 0.</li></ol><div class="xs-btns"><button class="btn xs-prev">◀</button><button class="btn primary xs-next">next step ▶</button><button class="btn xs-play">▶ play</button><button class="btn xs-all">show all</button></div></div>
+    <div class="ex" id="eL3-2a" data-ans="15"><div class="ex-h">EXERCISE <span class="lvl">Basic</span></div><div class="ex-q">How many planes contain all RANDU triples?</div><div class="ex-in"><input placeholder="your answer"> <button class="btn go check">Check</button><span class="ex-res"></span></div><details><summary>Hint</summary>Count the integers from −5 to 9.</details><details><summary>Full solution</summary>9 − (−5) + 1 = 15.</details></div>
+    <h2><span class="lv core">CORE</span>A decent LCG: Park–Miller, and Schrage's trick</h2>
+    <p>The “minimal standard” x<sub>k+1</sub> = 16807 x<sub>k</sub> mod (2³¹ − 1) (prime modulus, period 2³¹ − 2) is a usable baseline; check value: from x₀ = 1, x₁₀₀₀₀ = 1043618065 (reproduced by <code>lcg_randu.py</code>). In 32-bit integers a·x overflows; <b>Schrage's method</b> writes m = aq + r (q = 127773, r = 2836, r &lt; q) and computes a·x mod m = a(x mod q) − r⌊x/q⌋ (+ m if negative) with no intermediate above m. The <code>ran2</code> function of the course module <code>RNG</code> uses exactly this, twice (see section 3). With 64-bit integers you can simply compute <code>mod(a*x, m)</code>: products stay below 2⁶².</p>
+  </div>
+</section>
+
+<!-- ================================================================== 3 -->
+<section class="lesson" data-title="Better generators: ran2, xorshift, KISS, MT" data-short="Generators" data-badge="CORE" data-time="35 min" data-level="Intermediate"
+  data-sub="Combine, shuffle and shift: from Numerical Recipes' ran2 to the xorshift step and the course module kiss — and what your compiler actually uses.">
+  <div class="stage" data-widget="xorshift"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Three ideas fix the LCG: <b>combine</b> generators of different structure, <b>shuffle</b> their output, or use <b>bit operations</b> over 𝔽₂ (xorshift, Mersenne Twister). The widget runs one xorshift32 step on the 32 bits of y, operation by operation.</p><p>The course provides two Fortran pieces: the module <code>RNG</code> (ran2, ran3 from Numerical Recipes, in Fortran 77 style) and the module <code>kiss</code> (Fortran 2008).</p></div>
+    <div class="s-key">The Fortran standard fixes only the interface of RANDOM_NUMBER, not the algorithm: the same seed gives different numbers with different compilers. The module kiss gives the same numbers everywhere.</div>
+    <ul class="s-learn"><li>ran2 and ran3 (course module RNG)</li><li>Old style vs Fortran 2008: the differences</li><li>xorshift32 and 𝔽₂-linearity</li><li>KISS = LCG + xorshift + MWC</li><li>What each tool uses by default</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv core">CORE</span>ran2 and ran3 — the course module <code>RNG</code></h2>
+    <p><b>ran2</b> (L'Ecuyer 1988 + Bays–Durham shuffle): two Park–Miller-type LCGs with moduli 2147483563 and 2147483399, combined by subtraction, then passed through a table of 32 values in which the previous output picks the slot. Period ≈ 2.3 × 10¹⁸. <b>ran3</b> (Knuth's subtractive generator): x<sub>n</sub> = x<sub>n−55</sub> − x<sub>n−24</sub> mod 10⁹, a table of 55 numbers.</p>
+    <p>The professor's <code>RNG.F90</code> keeps the Numerical Recipes code almost as printed. We rewrote it in Fortran 2008 as <code>nr_rng.f90</code> and checked it against the original on 10⁵ numbers: <b>ran3 identical</b>, ran2 different by at most 1.2 × 10⁻⁷ — only because the original returns a single-precision REAL.</p>
+    <table><tr><th>old style (RNG.F90, Fortran 77 habits)</th><th>Fortran 2008 (nr_rng.f90)</th><th>why it matters</th></tr>
+      <tr><td>state in <code>SAVE</code> / <code>DATA</code> variables hidden in the function</td><td>state in a derived type <code>type(ran2_state)</code> you pass in</td><td>several independent generators (one per thread); state can be saved</td></tr>
+      <tr><td>re-seed by passing <code>idum &lt; 0</code></td><td>explicit <code>ran2_init(s, seed)</code></td><td>no magic sign convention</td></tr>
+      <tr><td><code>INTEGER</code>, <code>REAL</code>, <code>DOUBLE PRECISION</code></td><td>kinds from <code>iso_fortran_env</code> (<code>int32</code>, <code>real64</code>)</td><td>portable sizes; ran2 keeps all 31 bits</td></tr>
+      <tr><td><code>do 11 j=…</code> / <code>11 continue</code>, no <code>implicit none</code></td><td><code>do … end do</code>, <code>implicit none</code>, <code>intent</code>, <code>pure</code></td><td>the compiler catches typos and side effects</td></tr></table>
+    <h2><span class="lv core">CORE</span>xorshift32</h2>
+    <div class="formula" data-name="xorshift32 (Marsaglia 2003)"><div class="f-head"><span class="t">BITS</span>xorshift32 (Marsaglia 2003)<span class="hint">hover the symbols ↓</span></div><div class="tex">y \leftarrow y\oplus(y\ll 13),\quad y\leftarrow y\oplus(y\gg 17),\quad y\leftarrow y\oplus(y\ll 5)</div><div class="f-note">Each operation is y ← (I + S) y over 𝔽₂ (S a shift matrix): invertible and linear. With the triple (13, 17, 5) the period is maximal, 2³² − 1: every non-zero state. y = 0 is a fixed point. From y₀ = 1: 270369, 67634689, 2647435461. Linearity is also its weakness: step(y ⊕ z) = step(y) ⊕ step(z), which statistical tests detect.</div><div class="codebox"><div class="cb-tabs"><button data-lang="py" data-file="" class="on">Python</button><button data-lang="f90" data-file="" class="">Fortran</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="py"><code>M = 0xFFFFFFFF
+y ^= (y &lt;&lt; 13) &amp; M; y ^= y &gt;&gt; 17; y ^= (y &lt;&lt; 5) &amp; M</code></pre><pre data-lang="f90" hidden><code>! state in integer(int64), masked to 32 bits (as in kiss.f90): no overflow
+y = ieor(y, iand(ishft(y, 13), M32)); y = ieor(y, ishft(y, -17)); y = ieor(y, iand(ishft(y, 5), M32))</code></pre></div></div>
+    <h2><span class="lv core">CORE</span>KISS — the course module <code>kiss</code></h2>
+    <div class="formula" data-name="KISS (Marsaglia &amp; Zaman 1993), Fortran variant"><div class="f-head"><span class="t">COMBINED</span>KISS (Marsaglia & Zaman 1993), Fortran variant<span class="hint">hover the symbols ↓</span></div><div class="tex">\mathrm{kiss} = x + y + (z\ll 16) + w \pmod{2^{32}}</div><div class="f-note">x: LCG 69069x + 1327217885 (period 2³²); y: xorshift (13,17,5) (2³² − 1); z, w: multiply-with-carry 18000(z &amp; 65535) + (z ≫ 16) and 30903(…). The periods are coprime, so the period is their product ≈ 1.1 × 10³⁷ ≈ 2¹²³ for <b>every</b> valid seed. 128 bits of state = 4 seeds.</div><div class="codebox"><div class="cb-tabs"><button data-lang="f90" data-file="" class="on">Fortran</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="f90"><code>use kiss
+call kiss_seed(put=[12345, 6789, 1111, 2222])   ! like random_seed(put=...)
+call kiss_random(r)                             ! like random_number(r): scalar or any array</code></pre></div></div>
+    <p>What makes the professor's module special: the state is stored in <code>integer(int64)</code> and every operation is masked to 32 bits, so <b>no operation ever overflows</b> — the classic code relies on wrap-around of signed 32-bit integers, which the standard does not define. It mirrors <code>RANDOM_NUMBER</code> / <code>RANDOM_SEED</code> (generic on int32, int64, real32, real64; <code>impure elemental</code>), rejects degenerate seeds (y = 0, z, w fixed points) with a warning, and ships a test program. Our run of <code>test_kiss</code> (gfortran 13.3): checks 1–14 passed, mean 0.4999259, 12·variance 0.9998656, byte χ² = 252.22 for 255 dof, 88 M real64/s (two draws each) vs 131 M/s for the intrinsic. <b>Not thread-safe</b>: one shared state.</p>
+    <h2><span class="lv core">CORE</span>What your tools use by default</h2>
+    <table><tr><th>tool</th><th>default generator</th><th>period</th></tr>
+      <tr><td>Python <code>random</code>, R, MATLAB, NumPy legacy</td><td>Mersenne Twister MT19937 (2.5 kB state)</td><td>2¹⁹⁹³⁷ − 1</td></tr>
+      <tr><td>NumPy <code>default_rng()</code></td><td>PCG64</td><td>2¹²⁸</td></tr>
+      <tr><td>gfortran <code>RANDOM_NUMBER</code></td><td>xoshiro256**, seed of 8 integers</td><td>2²⁵⁶ − 1</td></tr>
+      <tr><td>Intel ifx/ifort <code>RANDOM_NUMBER</code></td><td>two combined LCGs (L'Ecuyer 1988), seed of 2 integers</td><td>≈ 10¹⁸</td></tr>
+      <tr><td>course module <code>kiss</code></td><td>LCG + xorshift + 2 MWC</td><td>≈ 2¹²³</td></tr></table>
+    <div class="ex mcq" id="qL3-3" data-mcq="b"><div class="ex-h">QUICK CHECK <span class="lvl">Basic</span></div><div class="ex-q">You run the same Fortran code, same seed in <code>RANDOM_SEED(PUT=…)</code>, compiled with gfortran and with ifx. The numbers…</div><div class="mcq-opts"><button class="mcq-o" data-k="a"><i>A</i><span>are identical: same seed, same sequence</span></button><button class="mcq-o" data-k="b"><i>B</i><span>differ: the standard does not fix the algorithm (xoshiro256** vs combined LCGs)</span></button><button class="mcq-o" data-k="c"><i>C</i><span>differ only in the last digit</span></button></div><span class="ex-res"></span><details class="mcq-why"><summary>Why</summary>Even the seed size differs (8 vs 2 integers). For identical numbers on every compiler use a generator you ship with the code: the module kiss.</details></div>
+  </div>
+</section>
+
+<!-- ================================================================== 4 -->
+<section class="lesson" data-title="Period, birthday paradox and safe use" data-short="Period" data-badge="CORE" data-time="20 min" data-level="Intermediate"
+  data-sub="How many numbers can you safely draw? Far fewer than the period: output values start to repeat after about the square root.">
+  <div class="stage" data-widget="birthday"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>A 32-bit generator has at most 4.3 × 10⁹ outputs, but trouble starts much earlier: in a truly random sequence of 32-bit values, a repeat is likely after only ~77 000 draws (the birthday paradox). A full-period LCG <b>never</b> repeats inside its period — and that absence of repeats is itself a detectable defect.</p></div>
+    <div class="s-key">Use far fewer than √(period) numbers. 2³² generators are unusable for science; 2¹²⁸ and beyond leave astronomical margins.</div>
+    <ul class="s-learn"><li>The birthday paradox</li><li>The √M rule</li><li>Periods of real generators</li></ul>
+  </aside>
+  <div class="prose">
+    <div class="formula" data-name="Birthday paradox"><div class="f-head"><span class="t">RULE</span>Birthday paradox<span class="hint">hover the symbols ↓</span></div><div class="tex">P(\text{no repeat in } n \text{ draws}) \approx e^{-n^2/2\h{Mst}{M}},\qquad P=\tfrac12 \text{ at } n\approx 1.18\sqrt{M}</div><div class="f-note">M = number of possible values. 23 people, M = 365: 50%. M = 2³²: 50% at n ≈ 77 000; √M = 6.5 × 10⁴ is the usual “do not exceed” figure for a 32-bit generator.</div><div class="codebox"><div class="cb-tabs"><button data-lang="py" data-file="" class="on">Python</button><button data-lang="f90" data-file="" class="">Fortran</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="py"><code>p_repeat = 1 - np.exp(-n**2 / (2 * M))</code></pre><pre data-lang="f90" hidden><code>p_repeat = 1.0_dp - exp(-real(n,dp)**2 / (2.0_dp*M))</code></pre></div></div>
+    <div class="ex" id="eL3-4a" data-ans="0.688" data-tol="0.005"><div class="ex-h">EXERCISE <span class="lvl">Intermediate</span></div><div class="ex-q">10⁵ draws of 32-bit values (M = 2³²). Probability of at least one repeat?</div><div class="ex-in"><input placeholder="your answer"> <button class="btn go check">Check</button><span class="ex-res"></span></div><details><summary>Hint</summary>1 − exp(−n²/2M) with n² = 10¹⁰.</details><details><summary>Full solution</summary>10¹⁰/(2·4.295×10⁹) = 1.164; 1 − e^(−1.164) = 0.688.</details></div>
+    <div class="ex" id="eL3-4b" data-ans="2.147" data-tol="0.01"><div class="ex-h">EXERCISE <span class="lvl">Basic</span></div><div class="ex-q">A generator with period 2³¹ is called 10⁹ times per second. After how many seconds has it gone round its whole cycle?</div><div class="ex-in"><input placeholder="your answer"> <button class="btn go check">Check</button><span class="ex-res"></span></div><details><summary>Hint</summary>2³¹/10⁹.</details><details><summary>Full solution</summary>2.147 s. A modern simulation would repeat its random numbers hundreds of times per hour.</details></div>
+    <table><tr><th>generator</th><th>period</th><th>state</th><th>assessment</th></tr>
+      <tr><td>32-bit LCG</td><td>2³² ≈ 4 × 10⁹</td><td>32 bits</td><td>unacceptable</td></tr>
+      <tr><td>ran2 (NR)</td><td>≈ 2.3 × 10¹⁸</td><td>~35 words</td><td>adequate, obsolete</td></tr>
+      <tr><td>KISS</td><td>≈ 2¹²³</td><td>4 words</td><td>good</td></tr>
+      <tr><td>xoshiro256** / PCG64</td><td>2²⁵⁶ − 1 / 2¹²⁸</td><td>256 bits</td><td>good (CPU)</td></tr>
+      <tr><td>Philox4x64</td><td>2²⁵⁶ per key</td><td>counter + key</td><td>excellent (HPC, GPU)</td></tr>
+      <tr><td>MT19937</td><td>2¹⁹⁹³⁷ − 1</td><td>2.5 kB</td><td>standard (CPU), heavy in parallel</td></tr></table>
+  </div>
+</section>
+
+<!-- ================================================================== 5 -->
+<section class="lesson" data-title="Random numbers in parallel: the pitfalls" data-short="Pitfalls" data-badge="CORE" data-time="25 min" data-level="Intermediate"
+  data-sub="P processes, P generators: the same seed everywhere gives P copies of one result, and seeds 1, 2, 3 are not much better.">
+  <div class="stage" data-widget="seeds"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Run the widget: P “processes” each estimate π with N points and the estimates are averaged. With the same seed everywhere, adding processes does <b>nothing</b>: the spread of the result stays at one process's spread. With properly derived streams it falls like 1/√P.</p></div>
+    <div class="s-key">Seeds are not streams. Each process needs its own stream, derived from ONE seed by the library, and the derived streams must not overlap or correlate.</div>
+    <ul class="s-learn"><li>What a parallel code needs</li><li>Three classic mistakes</li><li>The measured effect on π</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv core">CORE</span>Requirements</h2>
+    <p>A parallel Monte Carlo needs streams that are (1) <b>independent</b> between processes, (2) individually good, (3) <b>reproducible</b> (ideally for any number of processes), (4) cheap to create, with no communication.</p>
+    <h2><span class="lv core">CORE</span>Three classic mistakes</h2>
+    <ol><li><b>Same seed on every rank</b> (or no seeding with a compiler that always starts from the same state): every rank produces the same numbers.</li>
+      <li><b>Seed = rank, or seed = rank + time</b>: for an LCG nearby seeds give correlated starts; for any generator the streams may overlap.</li>
+      <li><b>One shared generator</b> called by all threads (e.g. the module kiss inside OpenMP): a data race, numbers lost or repeated, and the result depends on timing.</li></ol>
+    <p>Measured with NumPy (<code>pi_streams.py</code>, N = 2 × 10⁴ points per process, 300 repetitions):</p>
+    <table><tr><th>P</th><th>same seed: spread of π̂</th><th>spawned streams</th><th>theory 1.64/√(PN)</th></tr>
+      <tr><td>1</td><td>1.18 × 10⁻²</td><td>1.10 × 10⁻²</td><td>1.16 × 10⁻²</td></tr>
+      <tr><td>4</td><td>1.18 × 10⁻²</td><td>5.84 × 10⁻³</td><td>5.81 × 10⁻³</td></tr>
+      <tr><td>16</td><td>1.18 × 10⁻²</td><td>3.05 × 10⁻³</td><td>2.90 × 10⁻³</td></tr>
+      <tr><td>64</td><td>1.18 × 10⁻²</td><td>1.53 × 10⁻³</td><td>1.45 × 10⁻³</td></tr></table>
+    <div class="codebox"><div class="cb-tabs"><button data-lang="py" data-file="pi_streams.py" class="on">Python</button><span class="fn">pi_streams.py</span><button class="copy">copy</button></div><pre data-lang="py"><code>"""pi_streams.py -- the commonest parallel mistake, measured (Lab 3, Part 2).
+
+P "processes" each estimate pi with N points and the results are averaged.
+(a) every process seeded with the same number  -&gt; P copies of one estimate: the error does not fall.
+(b) one SeedSequence, P spawned children       -&gt; independent streams: the error falls as 1/sqrt(P N).
+"""
+import numpy as np
+
+N, REPS = 20000, 300
+
+
+def pi_one(rng):
+    x, y = rng.random(N), rng.random(N)
+    return 4.0 * np.mean(x * x + y * y &lt; 1.0)
+
+
+print("   P   same seed   spawned streams   theory 1.64/sqrt(PN)")
+for P in (1, 4, 16, 64):
+    same, spawn = [], []
+    for r in range(REPS):
+        same.append(np.mean([pi_one(np.random.default_rng(1000 + r)) for _ in range(P)]))
+        kids = np.random.SeedSequence(1000 + r).spawn(P)
+        spawn.append(np.mean([pi_one(np.random.default_rng(s)) for s in kids]))
+    print(f"  {P:2d}   {np.std(same):.2e}      {np.std(spawn):.2e}        {1.642 / np.sqrt(P * N):.2e}")</code></pre></div>
+    <div class="ex mcq" id="qL3-5" data-mcq="a"><div class="ex-h">QUICK CHECK <span class="lvl">Basic</span></div><div class="ex-q">An MPI code seeds every rank with 12345 and averages 64 estimates of π. The reported error bar is 1.64/√(64N). What is wrong?</div><div class="mcq-opts"><button class="mcq-o" data-k="a"><i>A</i><span>All 64 estimates are the same number: the true error is 8 times larger than reported</span></button><button class="mcq-o" data-k="b"><i>B</i><span>Nothing, the error bar is right</span></button><button class="mcq-o" data-k="c"><i>C</i><span>The error is 64 times larger</span></button></div><span class="ex-res"></span><details class="mcq-why"><summary>Why</summary>Identical streams give identical estimates, so averaging them does not reduce the error: it stays at 1.64/√N, √64 = 8 times the bar that was printed.</details></div>
+    <div class="ex" id="eL3-5a" data-ans="0.0029" data-tol="0.0001"><div class="ex-h">EXERCISE <span class="lvl">Basic</span></div><div class="ex-q">With correct streams, P = 16 processes, N = 2 × 10⁴ points each: expected standard error of π̂?</div><div class="ex-in"><input placeholder="your answer"> <button class="btn go check">Check</button><span class="ex-res"></span></div><details><summary>Hint</summary>4√(p(1−p)/(PN)) ≈ 1.642/√(PN).</details><details><summary>Full solution</summary>1.642/√(3.2 × 10⁵) = 0.0029 (measured 0.00305).</details></div>
+  </div>
+</section>
+
+<!-- ================================================================== 6 -->
+<section class="lesson" data-title="Four ways to give each process a stream" data-short="Streams" data-badge="CORE" data-time="30 min" data-level="Intermediate"
+  data-sub="Deal the cards (leapfrog), cut the deck (blocks), use a different deck per player (parametrisation), or number every card (counters).">
+  <div class="stage" data-widget="deal"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>The widget shows one long sequence of random numbers as a row of cards, coloured by the process that uses them. Switch between the four methods and watch who gets which card.</p></div>
+    <div class="s-key">Leapfrog and blocks split ONE sequence (needs a fast jump-ahead); parametrisation gives each process its own generator (SPRNG); counter-based generators compute any number directly from its index (Philox) — the simplest route to reproducibility.</div>
+    <ul class="s-learn"><li>Leapfrog</li><li>Blocks (jump-ahead)</li><li>Parametrisation: SPRNG</li><li>Counter-based: Philox</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv core">CORE</span>Leapfrog</h2>
+    <p>Rank r of P takes x<sub>r</sub>, x<sub>r+P</sub>, x<sub>r+2P</sub>, …: for an LCG, x<sub>k+P</sub> = A x<sub>k</sub> mod m with A = a<sup>P</sup> mod m — one extra multiplication. Danger: long-range correlations of the original generator at lag P become short-range correlations inside one stream.</p>
+    <div class="formula" data-name="Leapfrog multiplier"><div class="f-head"><span class="t">JUMP</span>Leapfrog multiplier<span class="hint">hover the symbols ↓</span></div><div class="tex">x_{k+P} = \h{AP}{A}\,x_k \bmod m,\qquad A = a^P \bmod m</div><div class="f-note">A is computed once by repeated squaring (log₂P multiplications). Our MPI program deals whole <i>points</i> (two numbers) to ranks, so it jumps by A = a<sup>2P−1</sup>.</div><div class="codebox"><div class="cb-tabs"><button data-lang="f90" data-file="" class="on">Fortran</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="f90"><code>aJ = powmod(a, 2_int64*nproc - 1)          ! once
+u = real(x, real64)/m;  x = mod(a*x, m)    ! first coordinate
+v = real(x, real64)/m;  x = mod(aJ*x, m)   ! second, then leap to the next point</code></pre></div></div>
+    <div class="ex" id="eL3-6a" data-ans="282475249" data-tol="0.0000001"><div class="ex-h">EXERCISE <span class="lvl">Intermediate</span></div><div class="ex-q">Park–Miller (a = 16807, m = 2³¹ − 1) with leapfrog over P = 2 ranks. What multiplier A does each rank use?</div><div class="ex-in"><input placeholder="your answer"> <button class="btn go check">Check</button><span class="ex-res"></span></div><details><summary>Hint</summary>A = 16807² mod (2³¹ − 1).</details><details><summary>Full solution</summary>16807² = 282 475 249 &lt; m, so A = 282475249.</details></div>
+    <p><code>pi_mpi_leapfrog.f90</code>, 2 × 10⁶ points, tested with Open MPI: <b>1571173 hits for 1, 2, 3, 4 and 7 ranks</b>, the same as a serial Python loop — π = 3.142346 ± 0.001161.</p>
+    <h2><span class="lv core">CORE</span>Blocks</h2>
+    <p>Rank r takes the contiguous block starting at x<sub>rB</sub>: it needs a <b>jump-ahead</b> by rB steps. Cheap for linear generators: LCGs (a<sup>k</sup> mod m), xoshiro (gfortran gives each OpenMP thread a stream jumped 2¹²⁸ steps; NumPy <code>jumped()</code>), MT19937 (possible but ≈ 1.3 ms per jump). Blocks are long, so overlaps are impossible in practice.</p>
+    <h2><span class="lv core">CORE</span>Parametrisation: SPRNG</h2>
+    <p>SPRNG (Mascagni &amp; Srinivasan 2000) gives each process a <b>different generator of the same family</b> (different lag table or multiplier), chosen by the stream number: <code>init_sprng(gtype, myid, nprocs, seed, …)</code> — same seed on every rank, different stream index. Six families (gtype 0–5: LFG, LCG, LCG64, CMRG, MLFG, PMLCG). Section 9 uses it with MPI.</p>
+    <h2><span class="lv core">CORE</span>Counter-based: Philox</h2>
+    <div class="formula" data-name="Counter-based generator (Salmon et al. 2011)"><div class="f-head"><span class="t">NO STATE</span>Counter-based generator (Salmon et al. 2011)<span class="hint">hover the symbols ↓</span></div><div class="tex">u_i = G_{\h{key}{\text{key}}}(i)</div><div class="f-note">A bijective scramble of the counter i (Philox4x64-10: 10 rounds of multiply-and-xor). Number i is computed directly from i: no state to share, any number reachable in O(1). Give point i the counter i and the result cannot depend on how points are split among processes.</div><div class="codebox"><div class="cb-tabs"><button data-lang="py" data-file="" class="on">Python</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="py"><code>bg = np.random.Philox(key=2026); bg.advance(start)   # jump to point 'start'
+raw = bg.random_raw(4 * n).reshape(n, 4)[:, :2]       # point i uses block i</code></pre></div></div>
+    <p><code>counter_repro.py</code>, 1.2 × 10⁶ points split over P = 1, 2, 3, 8, 24 workers: <b>942037 hits every time</b>. With per-worker seeds instead: 942604, 942758, 942664, 943416, 942461 — statistically fine, but a different number for each P.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 7 -->
+<section class="lesson" data-title="Reproducibility, RANDOM_INIT and OpenMP" data-short="Reproducible" data-badge="ADVANCED" data-time="20 min" data-level="Advanced"
+  data-sub="Random and reproducible at the same time: one seed in the output, streams derived from it, results independent of the order of execution.">
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>A parallel run is reproducible only if the same random numbers go to the same pieces of work, and the results are combined in a fixed order. Fortran 2018 helps with <code>RANDOM_INIT</code>; gfortran helps with per-thread streams; the rest is up to you.</p></div>
+    <div class="s-key">Rule of thumb: one seed for the whole run, written in the output; one stream per process, derived from it by the library. Then the run is random and reproducible.</div>
+    <ul class="s-learn"><li>Three conditions for reproducibility</li><li>RANDOM_INIT(REPEATABLE, IMAGE_DISTINCT)</li><li>gfortran threads and xoshiro jumps</li><li>Best practices</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv expert">ADVANCED</span>Three conditions</h2>
+    <ol><li>random numbers indexed by the <b>unit of work</b> (sample, particle, time step), not by the process — counters make this free;</li>
+      <li>quantities accumulated as <b>integers</b>, or floating-point reductions in a fixed order (the grouping of partial sums changes the rounding);</li>
+      <li>no dependence on the <b>order of execution</b> (thread scheduling, message arrival).</li></ol>
+    <h2><span class="lv expert">ADVANCED</span>RANDOM_INIT (Fortran 2018)</h2>
+    <table><tr><th><code>CALL RANDOM_INIT(REPEATABLE, IMAGE_DISTINCT)</code></th><th>from run to run</th><th>between images</th></tr>
+      <tr><td>(.true., .true.)</td><td>same sequence</td><td>different sequences</td></tr>
+      <tr><td>(.true., .false.)</td><td>same sequence</td><td>same sequence</td></tr>
+      <tr><td>(.false., .true.)</td><td>new sequence</td><td>different sequences</td></tr>
+      <tr><td>(.false., .false.)</td><td>new sequence</td><td>processor dependent</td></tr></table>
+    <p>An <i>image</i> is one copy of a coarray program. “Different” is not “independent”, and it concerns images, not MPI ranks or OpenMP threads. Measured in the lecture (gfortran 13.3): (.true., .true.) gives 0.825262, 0.191325, 0.155503 in both runs.</p>
+    <h2><span class="lv expert">ADVANCED</span>OpenMP with the intrinsic generator</h2>
+    <p>Since gfortran 7, <code>RANDOM_NUMBER</code> is thread-safe and every thread gets its own xoshiro256** stream, jumped 2¹²⁸ steps from the master's. <code>omp_streams.f90</code>, 4 × 10⁶ points: 1 thread → 3141533 hits; 4 threads → 3141335 hits. Both are correct estimates of π, but different: with a <code>static</code> schedule the work is the same, yet each thread starts its own stream, so the points change with the number of threads. Never call the module <code>kiss</code> from several threads at once.</p>
+    <div class="codebox"><div class="cb-tabs"><button data-lang="f90" data-file="omp_streams.f90" class="on">Fortran</button><span class="fn">omp_streams.f90</span><button class="copy">copy</button></div><pre data-lang="f90"><code>! omp_streams.f90 -- random numbers inside an OpenMP parallel region.
+!   gfortran -O2 -fopenmp omp_streams.f90 -o omp_streams &amp;&amp; OMP_NUM_THREADS=4 ./omp_streams
+! gfortran (&gt;= 7): RANDOM_NUMBER is thread-safe and each thread gets its own xoshiro256** stream,
+! jumped 2^128 steps from the master's. Fast and non-overlapping, but WHICH thread draws WHICH number
+! depends on scheduling: the total changes with the number of threads. The module kiss, instead,
+! has one shared state: never call it from several threads at once.
+program omp_streams
+  use, intrinsic :: iso_fortran_env, only: real64, int64
+  use omp_lib
+  implicit none
+  integer, parameter :: n = 4000000
+  integer, allocatable :: seed(:)
+  integer :: i, k
+  integer(int64) :: hits
+  real(real64) :: x, y, first(0:63)
+
+  call random_seed(size=k); allocate(seed(k)); seed = 20262027; call random_seed(put=seed)
+  hits = 0; first = -1
+  !$omp parallel private(x, y)
+  call random_number(x)
+  first(omp_get_thread_num()) = x                  ! the first number of each thread's stream
+  !$omp do reduction(+:hits) schedule(static)
+  do i = 1, n
+    call random_number(x); call random_number(y)
+    if (x*x + y*y &lt; 1.0_real64) hits = hits + 1
+  end do
+  !$omp end do
+  !$omp end parallel
+  print '(a,i0,a)', 'threads: ', omp_get_max_threads(), '   first number of each thread:'
+  print '(4f12.8)', pack(first, first &gt;= 0)
+  print '(a,i0,a,f10.6)', 'hits = ', hits, '   pi = ', 4*real(hits, real64)/n
+end program omp_streams</code></pre></div>
+    <h2><span class="lv expert">ADVANCED</span>Best practices</h2>
+    <ul><li>Serial: a tested modern generator (xoshiro256**, PCG64, MT19937, KISS); never a home-made LCG or C <code>rand()</code>.</li>
+      <li>Always seed explicitly, fill the <b>whole</b> seed array, print the seed in the output, save the state for restarts.</li>
+      <li>Parallel: a method that gives each process its own stream (SPRNG, NumPy <code>SeedSequence.spawn</code>, jump-ahead, counters); never seed = rank.</li>
+      <li>Check: the error must fall as 1/√(PN) when you add processes.</li></ul>
+    <div class="ex mcq" id="qL3-7" data-mcq="c"><div class="ex-h">QUICK CHECK <span class="lvl">Intermediate</span></div><div class="ex-q">Which method gives bit-identical totals when you change the number of processes?</div><div class="mcq-opts"><button class="mcq-o" data-k="a"><i>A</i><span>seed = 1000 + rank on every process</span></button><button class="mcq-o" data-k="b"><i>B</i><span>NumPy SeedSequence.spawn(P)</span></button><button class="mcq-o" data-k="c"><i>C</i><span>a counter-based generator with point i using counter i (or a leapfrog dealing points)</span></button></div><span class="ex-res"></span><details class="mcq-why"><summary>Why</summary>spawn gives excellent independent streams, but which point gets which numbers depends on P. Only indexing the numbers by the point (counter, or a leapfrog over the serial sequence) makes the result independent of P — as measured: 942037 and 1571173 hits for every P.</details></div>
+  </div>
+</section>
+
+<!-- ================================================================== 8 -->
+<section class="lesson" data-title="Homework Part 1: serial generators" data-short="Part 1" data-badge="LAB" data-time="45 min" data-level="Beginner"
+  data-sub="Tasks 1.1–1.3: seed the intrinsic generator, repeat with module kiss, and find the bug in a function that draws integers.">
+  <div class="stage" data-widget="nint"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>The course material for Part 1 is the folder <code>KISS</code> (module, README, tests) and the module <code>RNG</code>. All the programs below are in this page's <code>code</code> folder and were compiled with <code>gfortran -std=f2008</code>.</p><p>The widget shows Task 1.2: the professor's function with NINT gives the two end points half the probability of the others.</p></div>
+    <div class="s-key">NINT rounds, so each end point owns only half an interval. INT truncates and 1.0 never comes out: imin + INT((imax − imin + 1)·r) is uniform.</div>
+    <ul class="s-learn"><li>Task 1.1: seeding, state, compilers</li><li>Task 1.2: the NINT bug</li><li>Task 1.3: a two-valued variable</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">TASK 1.1</span>Sequence generation</h2>
+    <p>Questions: which algorithm does <code>RANDOM_NUMBER</code> use (gfortran: xoshiro256**), how large is its state (<code>RANDOM_SEED(SIZE=n)</code>: n = 8 with gfortran 13), does the same seed give the same numbers with ifx and gfortran (no). Write <code>getRandomNumber()</code>, save 1000 numbers, repeat with <code>kiss</code> — whose 1000 numbers are the same on every compiler.</p>
+    <div class="formula" data-name="Seeding the intrinsic generator"><div class="f-head"><span class="t">RECIPE</span>Seeding the intrinsic generator<span class="hint">hover the symbols ↓</span></div><div class="tex">\text{size}\rightarrow\text{allocate}\rightarrow\text{fill all}\rightarrow\text{PUT}\rightarrow\text{draw}\rightarrow\text{GET}</div><div class="f-note">Without initialisation gfortran starts from a different state at every run. Our run: size 8; restoring the state saved with GET repeats the next number exactly (T).</div><div class="codebox"><div class="cb-tabs"><button data-lang="f90" data-file="" class="on">Fortran</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="f90"><code>call random_seed(size=n)                      ! 1. how big is the seed?
+allocate(seed(n))
+seed = [(12345 + 7919*i, i = 1, n)]           ! 2. fill ALL of it (with MPI: from the rank)
+call random_seed(put=seed)                    ! 3. set it
+call random_number(r)                         ! r in [0, 1)
+call random_seed(get=seed)                    ! 4. save the state for a restart</code></pre></div></div>
+    <div class="codebox"><div class="cb-tabs"><button data-lang="f90" data-file="intrinsic_seed.f90" class="on">Fortran</button><span class="fn">intrinsic_seed.f90</span><button class="copy">copy</button></div><pre data-lang="f90"><code>! intrinsic_seed.f90 -- Task 1.1: initialise RANDOM_NUMBER correctly, then do the same with module kiss.
+!   gfortran -std=f2008 -O2 kiss.f90 intrinsic_seed.f90 -o intrinsic_seed &amp;&amp; ./intrinsic_seed
+! Writes intrinsic_1000.txt and kiss_1000.txt (1000 numbers each). Compile with another compiler (ifx)
+! and compare: the intrinsic file changes, the kiss file does not.
+program intrinsic_seed
+  use, intrinsic :: iso_fortran_env, only: real64, compiler_version
+  use kiss, only: kiss_seed, kiss_random
+  implicit none
+  integer :: i, n, u
+  integer, allocatable :: seed(:), saved(:)
+  real(real64) :: r, r2
+
+  print '(2a)', 'compiler: ', compiler_version()
+  call random_seed(size=n)                       ! 1. how big is the seed (the state)?
+  print '(a,i0,a)', 'RANDOM_SEED size = ', n, ' default integers'
+  allocate(seed(n), saved(n))
+  seed = [(12345 + 7919*i, i = 1, n)]            ! 2. fill ALL of it (with MPI: build it from the rank)
+  call random_seed(put=seed)                     ! 3. set it
+
+  open(newunit=u, file='intrinsic_1000.txt', status='replace', action='write')
+  do i = 1, 1000
+    write(u, '(es24.16)') getRandomNumber()
+  end do
+  close(u)
+
+  call random_seed(get=saved)                    ! 4. save the state ...
+  r = getRandomNumber()
+  call random_seed(put=saved)                    ! ... restore it: the next number repeats
+  r2 = getRandomNumber()
+  print '(a,l1)', 'restart from GET gives the same number: ', r == r2
+
+  call kiss_seed(put=[12345, 6789, 1111, 2222])  ! the same with module kiss (4 seeds)
+  open(newunit=u, file='kiss_1000.txt', status='replace', action='write')
+  do i = 1, 1000
+    call kiss_random(r)
+    write(u, '(es24.16)') r
+  end do
+  close(u)
+  print '(a,f18.16)', 'last kiss number: ', r
+  print '(a)', 'wrote intrinsic_1000.txt and kiss_1000.txt'
+
+contains
+
+  function getRandomNumber() result(x)           ! a REAL(real64) in [0, 1)
+    real(real64) :: x
+    call random_number(x)
+  end function getRandomNumber
+
+end program intrinsic_seed</code></pre></div>
+    <h2><span class="lv basic">TASK 1.2</span>Integers in [imin, imax]</h2>
+    <div class="formula" data-name="The professor&#x27;s function, and the fix"><div class="f-head"><span class="t">BUG</span>The professor's function, and the fix<span class="hint">hover the symbols ↓</span></div><div class="tex">k=\mathrm{NINT}\big((i_{\max}-i_{\min})\,r\big)+i_{\min}\;\;\longrightarrow\;\; k=i_{\min}+\mathrm{INT}\big((i_{\max}-i_{\min}+1)\,r\big)</div><div class="f-note">NINT maps [0, 0.5) to imin and [4.5, 5) to imax (for 1…6): half-width intervals. 10⁶ draws, frequency × 6: 0.600, 1.201, 1.198, 1.199, 1.202, 0.601 (NINT) vs 1.001 … 1.000 (INT).</div><div class="codebox"><div class="cb-tabs"><button data-lang="py" data-file="" class="on">Python</button><button data-lang="f90" data-file="" class="">Fortran</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="py"><code>k = imin + np.floor((imax - imin + 1) * r).astype(int)</code></pre><pre data-lang="f90" hidden><code>k = int((imax - imin + 1) * getRandomNumber()) + imin</code></pre></div></div>
+    <div class="ex" id="eL3-8a" data-ans="0.1" data-tol="0.001"><div class="ex-h">EXERCISE <span class="lvl">Basic</span></div><div class="ex-q">With the NINT version, imin = 1, imax = 6: probability of drawing 1?</div><div class="ex-in"><input placeholder="your answer"> <button class="btn go check">Check</button><span class="ex-res"></span></div><details><summary>Hint</summary>NINT(5r) = 0 for r ∈ [0, 0.1).</details><details><summary>Full solution</summary>5r &lt; 0.5 ⇔ r &lt; 0.1: probability 0.1, half of the 0.2 of the interior values 2…5.</details></div>
+    <h2><span class="lv basic">TASK 1.3</span>a or b</h2>
+    <p><code>getRandomAorB(a, b)</code> returns a if r ≤ 0.5, else b: a Bernoulli variable with mean (a + b)/2 and variance (b − a)²/4. Measured, a = −1, b = 3, 10⁶ draws: P(a) = 0.5002, mean 0.999, variance 4.000 (Fortran, kiss); NumPy: 0.4998, 1.001, 4.000.</p>
+    <div class="ex" id="eL3-8b" data-ans="4" data-tol="0.001"><div class="ex-h">EXERCISE <span class="lvl">Basic</span></div><div class="ex-q">Variance of getRandomAorB(−1, 3)?</div><div class="ex-in"><input placeholder="your answer"> <button class="btn go check">Check</button><span class="ex-res"></span></div><details><summary>Hint</summary>(b − a)²/4.</details><details><summary>Full solution</summary>4²/4 = 4.</details></div>
+    <div class="codebox"><div class="cb-tabs"><button data-lang="py" data-file="tasks_part1.py" class="on">Python</button><button data-lang="f90" data-file="tasks_1_2_3.f90" class="">Fortran</button><span class="fn">tasks_part1.py</span><button class="copy">copy</button></div><pre data-lang="py"><code>"""tasks_part1.py -- Tasks 1.2 and 1.3 of Lab 3 in NumPy, to check the Fortran answers."""
+import numpy as np
+
+rng = np.random.default_rng(2026)
+n, imin, imax = 10**6, 1, 6
+r = rng.random(n)
+bad = np.rint((imax - imin) * r).astype(int) + imin           # NINT version: end points half as likely
+good = (np.floor((imax - imin + 1) * r)).astype(int) + imin   # INT version: uniform
+for name, v in (("NINT", bad), ("INT ", good)):
+    f = np.bincount(v, minlength=imax + 1)[imin:] / n * (imax - imin + 1)
+    print(f"Task 1.2 {name}: frequency x 6 =", np.round(f, 3))
+
+a, b = -1.0, 3.0
+ab = np.where(rng.random(n) &lt;= 0.5, a, b)
+print(f"Task 1.3: P(a) = {np.mean(ab == a):.4f}, mean = {ab.mean():.3f} (theory {(a+b)/2}),"
+      f" variance = {ab.var():.3f} (theory {(b-a)**2/4})")</code></pre><pre data-lang="f90" hidden><code>! tasks_1_2_3.f90 -- Tasks 1.2 and 1.3 of Lab 3 with module kiss (reproducible on any compiler).
+!   gfortran -std=f2008 -O2 kiss.f90 tasks_1_2_3.f90 -o tasks &amp;&amp; ./tasks
+program tasks_1_2_3
+  use, intrinsic :: iso_fortran_env, only: real64, int64
+  use kiss, only: kiss_seed, kiss_random
+  implicit none
+  integer, parameter :: n = 1000000, imin = 1, imax = 6
+  integer(int64) :: cnt_nint(imin:imax), cnt_int(imin:imax)
+  integer :: i, k
+  real(real64) :: s1, s2, v, na
+
+  call kiss_seed(put=[20262027, 362436069, 521288629, 916191069])
+  cnt_nint = 0; cnt_int = 0
+  do i = 1, n
+    k = getRandomNumberIn(imin, imax);  cnt_nint(k) = cnt_nint(k) + 1
+    k = getRandomIntUniform(imin, imax); cnt_int(k) = cnt_int(k) + 1
+  end do
+  print '(a,6f7.3)', 'Task 1.2  NINT version, frequency x 6: ', 6.0_real64*cnt_nint/n
+  print '(a,6f7.3)', 'Task 1.2  INT  version, frequency x 6: ', 6.0_real64*cnt_int/n
+
+  s1 = 0; s2 = 0; na = 0
+  do i = 1, n
+    v = getRandomAorB(-1.0_real64, 3.0_real64)
+    s1 = s1 + v; s2 = s2 + v*v
+    if (v == -1.0_real64) na = na + 1
+  end do
+  s1 = s1/n
+  print '(a,f7.4,a,f6.3,a,f6.3)', 'Task 1.3  P(a) = ', na/n, '  mean = ', s1, '  variance = ', s2/n - s1**2
+
+contains
+
+  function getRandomNumber() result(x)
+    real(real64) :: x
+    call kiss_random(x)                          ! in [0, 1): 1.0 never comes out
+  end function
+
+  function getRandomNumberIn(imin, imax) result(k)      ! the function of Task 1.2 (biased!)
+    integer, intent(in) :: imin, imax
+    integer :: k
+    k = nint((imax - imin) * getRandomNumber()) + imin  ! the end points get half an interval each
+  end function
+
+  function getRandomIntUniform(imin, imax) result(k)    ! the fix: every integer gets width 1
+    integer, intent(in) :: imin, imax
+    integer :: k
+    k = int((imax - imin + 1) * getRandomNumber()) + imin
+  end function
+
+  function getRandomAorB(a, b) result(v)                ! Task 1.3: a or b with probability 1/2
+    real(real64), intent(in) :: a, b
+    real(real64) :: v
+    if (getRandomNumber() &lt;= 0.5_real64) then
+      v = a
+    else
+      v = b
+    end if
+  end function
+
+end program tasks_1_2_3</code></pre></div>
+  </div>
+</section>
+
+<!-- ================================================================== 9 -->
+<section class="lesson" data-title="Homework Part 2: SPRNG and MPI" data-short="Part 2" data-badge="LAB" data-time="60 min" data-level="Intermediate"
+  data-sub="Tasks 2.1–2.5: install SPRNG, run the course examples SPRNG_EX1–3, check distinct streams per MPI rank, and compute π in parallel.">
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>The course gives the three SPRNG examples twice: <code>RNG_F77/src/SPRNG_EX*.F</code> (Fortran 77) and <code>RNG_f90/SPRNG_EX*.f90</code> (Fortran 2008, same functionality). This page shows the Fortran 2008 versions and lists what changed.</p><p>SPRNG is not installed in our test machine: the SPRNG programs are shown as given and not run here. <code>pi_mpi_leapfrog.f90</code> is a tested MPI alternative without SPRNG.</p></div>
+    <div class="s-key">One stream per process: stream myid of nprocs, the same seed everywhere. Each process counts its hits; MPI_Reduce sums the integers on rank 0.</div>
+    <ul class="s-learn"><li>Tasks 2.1–2.2: building SPRNG</li><li>Compile commands for .F and .f90</li><li>F77 → F2008: what changed</li><li>Tasks 2.3–2.5</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv core">TASKS 2.1–2.2</span>Building SPRNG</h2>
+    <p>Download SPRNG 5.0 from <code>www.cs.fsu.edu/~sprng</code>, then <code>./configure; make</code> and check with <code>check/checksprng</code>. The course examples include <code>sprng_f.h</code> (SPRNG 2.0 name; some packages call it <code>fsprng.h</code>) and <code>genf_types_menu.h</code>.</p>
+    <div class="codebox"><div class="cb-tabs"><button data-lang="f90" data-file="" class="on">Fortran</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="f90"><code># Fortran 2008 (.f90, lower case): -cpp is needed, .f90 is not preprocessed by default
+mpif90 -cpp -DSIMPLE_SPRNG -DUSE_MPI -I$SPRNG/include -o sprng_ex sprng_ex.f90 \
+       -L$SPRNG/lib -lsprng -lstdc++       # SPRNG 5 is written in C++
+# Fortran 77 (.F, capital F): preprocessed automatically, same flags without -cpp</code></pre></div>
+    <h2><span class="lv core">F77 → F2008</span>What changed in the course examples</h2>
+    <p>The two versions do the same thing; only style and standard differ, so only the Fortran 2008 files are reproduced here.</p>
+    <table><tr><th>Fortran 77 (SPRNG_EX*.F)</th><th>Fortran 2008 (SPRNG_EX*.f90)</th></tr>
+      <tr><td><code>real*8</code>, <code>integer</code>, <code>character*7</code></td><td><code>real(real64)</code>, <code>integer(int32)</code> from <code>iso_fortran_env</code>, <code>character(len=7)</code></td></tr>
+      <tr><td>labelled <code>DO n</code> … <code>n CONTINUE</code></td><td><code>do</code> … <code>end do</code></td></tr>
+      <tr><td><code>#include &lt;mpif.h&gt;</code>, integer handles</td><td><code>use mpi_f08</code>, typed handles (<code>type(MPI_Comm)</code>)</td></tr>
+      <tr><td>EX3: external functions and subroutines, separate units</td><td>moved into <code>contains</code>: explicit interfaces, <code>intent</code>; <code>initialize_function</code> → <code>initialize_run</code></td></tr>
+      <tr><td><code>open(…, status='unknown')</code>, literal π</td><td><code>action=</code>, <code>status='replace'</code>; named constant <code>EXACT_PI</code></td></tr></table>
+    <p>Unchanged: <code>sprng_f.h</code> is a C-preprocessor header, it cannot become a Fortran module and must be <code>#include</code>d; <code>SPRNG_POINTER</code> is a macro from it.</p>
+    <h2><span class="lv core">TASK 2.3</span>SPRNG_EX1 — no explicit initialisation</h2>
+    <p>With <code>SIMPLE_SPRNG</code> defined, the first <code>sprng()</code> call creates a default stream. Adapt the include name and flags to your installation.</p>
+    <div class="codebox"><div class="cb-tabs"><button data-lang="f90" data-file="SPRNG_EX1.f90" class="on">Fortran</button><span class="fn">SPRNG_EX1.f90</span><button class="copy">copy</button></div><pre data-lang="f90"><code>! ============================================================================
+! SPRNG_EX1.f90 — Demonstrates SPRNG use without explicit initialisation.
+!
+! A few double-precision random numbers are generated without the user
+! explicitly initialising the stream.  SPRNG automatically initialises a
+! stream with a default seed and parameter the first time sprng() is called.
+!
+! Modernised from SPRNG_EX1.F (F77) to Fortran 2008.
+! Note: sprng_f.h is a C-preprocessor header shipped with the SPRNG library;
+!       it cannot be replaced by a Fortran module and must be #include'd.
+! ============================================================================
+
+#define SIMPLE_SPRNG
+! Header name depends on the SPRNG version/installation:
+!   sprng_f.h   — standard name in SPRNG 2.0 source distribution
+!   fsprng.h    — alternate name used by some pre-built packages (e.g. Debian/Ubuntu libsprng2-dev)
+! If compilation fails with "file not found", try the other name.
+#include "sprng_f.h"
+
+program sprng_ex1
+  use iso_fortran_env, only: real64, int32
+  implicit none
+
+  integer(int32) :: i
+  real(real64)   :: rn
+
+  print *, 'Printing 3 random numbers in [0,1):'
+  do i = 1, 3
+    rn = sprng()
+    write(*, '(f8.6)') rn
+  end do
+
+end program sprng_ex1</code></pre></div>
+    <h2><span class="lv core">TASK 2.4</span>SPRNG_EX2 — one stream per MPI process</h2>
+    <p>Rank 0 reads the generator type and broadcasts it; every rank calls <code>init_sprng(gtype, myid, nprocs, seed, SPRNG_DEFAULT)</code>. Run with <code>mpirun -np 4</code> and check that the four ranks print different numbers — then set <code>streamnum = 0</code> on every rank and see them become identical.</p>
+    <div class="codebox"><div class="cb-tabs"><button data-lang="f90" data-file="SPRNG_EX2.f90" class="on">Fortran</button><span class="fn">SPRNG_EX2.f90</span><button class="copy">copy</button></div><pre data-lang="f90"><code>! ============================================================================
+! SPRNG_EX2.f90 — Demonstrates SPRNG with one stream per MPI process.
+!
+! A distinct stream is created on each process; each process prints a few
+! random numbers.
+!
+! Modernised from SPRNG_EX2.F (F77) to Fortran 2008:
+!   - use mpi_f08  replaces  #include &lt;mpif.h&gt;
+!   - MPI handles use the opaque Fortran 2008 types (TYPE(MPI_Comm), etc.)
+!   - real*8 -&gt; real(real64), do / end do, implicit none, intent
+!
+! Note: sprng_f.h is a C-preprocessor header shipped with the SPRNG library;
+!       it cannot be replaced by a Fortran module and must be #include'd.
+!       Uncomment the line below to enable pointer checking.
+! ! #define CHECK_POINTERS
+! ============================================================================
+
+! Header name depends on the SPRNG version/installation:
+!   sprng_f.h   — standard name in SPRNG 2.0 source distribution
+!   fsprng.h    — alternate name used by some pre-built packages (e.g. Debian/Ubuntu libsprng2-dev)
+! If compilation fails with "file not found", try the other name.
+#include "sprng_f.h"
+
+program sprng_ex2
+  use mpi_f08,         only: MPI_Init, MPI_Comm_size, MPI_Comm_rank, &amp;
+                              MPI_Bcast, MPI_Finalize,                 &amp;
+                              MPI_COMM_WORLD, MPI_INTEGER
+  use iso_fortran_env, only: real64, int32
+  implicit none
+
+  integer(int32)  :: streamnum, nstreams, seed
+  SPRNG_POINTER   :: stream
+  real(real64)    :: rn
+  integer(int32)  :: i, myid, nprocs, ierror, junk
+  integer(int32)  :: gtype
+
+  call MPI_Init(ierror)
+  call MPI_Comm_size(MPI_COMM_WORLD, nprocs, ierror)
+  call MPI_Comm_rank(MPI_COMM_WORLD, myid,   ierror)
+
+  streamnum = myid
+  nstreams  = nprocs
+  seed      = 985456376
+
+  ! Rank 0 reads the generator type, then broadcasts to all processes.
+#include "genf_types_menu.h"
+  if (myid == 0) then
+    print *, 'Type in a generator type (integers: 0,1,2,3,4,5):'
+    read *, gtype
+  end if
+  call MPI_Bcast(gtype, 1, MPI_INTEGER, 0, MPI_COMM_WORLD, ierror)
+
+  stream = init_sprng(gtype, streamnum, nstreams, seed, SPRNG_DEFAULT)
+  write(*, '("Process ",i2,", stream information:")') myid
+  junk = print_sprng(stream)
+
+  do i = 1, 3
+    rn = sprng(stream)
+    write(*, '("Process ",i2,", random number ",i1,": ",f16.14)') myid, i, rn
+  end do
+
+  junk = free_sprng(stream)
+  call MPI_Finalize(ierror)
+
+end program sprng_ex2</code></pre></div>
+    <h2><span class="lv core">TASK 2.5</span>π in parallel</h2>
+    <p>SPRNG_EX3 is serial and adds <b>checkpointing</b>: <code>pack_sprng</code> writes the stream state to a file, <code>unpack_sprng</code> restores it, so a run can be continued (“9” new run, “2” continue). Combine it with EX2: one stream per rank, each rank counts its hits in an <code>integer(int64)</code>, <code>MPI_Reduce</code> sums them; the error falls as 1/√(PN).</p>
+    <div class="codebox"><div class="cb-tabs"><button data-lang="f90" data-file="SPRNG_EX3.f90" class="on">Fortran</button><span class="fn">SPRNG_EX3.f90</span><button class="copy">copy</button></div><pre data-lang="f90"><code>! ============================================================================
+! SPRNG_EX3.f90 — Monte Carlo estimate of pi using SPRNG (simple interface).
+!
+! Random points are drawn uniformly in [-1,1]^2; pi is estimated as four
+! times the fraction of samples falling inside the unit circle.
+! Supports checkpointing: state is saved/restored via pack_sprng/unpack_sprng.
+!
+! Modernised from SPRNG_EX3.F (F77) to Fortran 2008:
+!   - External functions/subroutines moved into CONTAINS (explicit interface,
+!     no need for EXTERNAL declarations or separate compilation).
+!   - real*8 -&gt; real(real64), character*N -&gt; character(len=N).
+!   - Labelled DO loops replaced by DO / END DO.
+!   - OPEN with new-style keywords; INTENT added to dummy arguments.
+!   - Arithmetic with pi uses a named constant (EXACT_PI).
+!
+! Note: sprng_f.h is a C-preprocessor header shipped with the SPRNG library;
+!       it cannot be replaced by a Fortran module and must be #include'd.
+! ============================================================================
+
+#define SIMPLE_SPRNG
+! Header name depends on the SPRNG version/installation:
+!   sprng_f.h   — standard name in SPRNG 2.0 source distribution
+!   fsprng.h    — alternate name used by some pre-built packages (e.g. Debian/Ubuntu libsprng2-dev)
+! If compilation fails with "file not found", try the other name.
+#include "sprng_f.h"
+
+program sprng_ex3
+  use iso_fortran_env, only: real64, int32
+  implicit none
+
+  real(real64), parameter :: EXACT_PI = 3.141592653589793238462643_real64
+
+  integer(int32)       :: n, in_circle, in_old, n_old
+  real(real64)         :: pi_est, error, stderror, p
+  character(len=7)     :: filename
+  integer(int32)       :: gtype
+
+  ! Generator type menu provided by SPRNG
+#include "genf_types_menu.h"
+  print *, 'Type in a generator type (integers: 0,1,2,3,4,5):'
+  read *, gtype
+
+  p = EXACT_PI / 4.0_real64
+
+  call initialize_run(gtype, n, in_old, n_old, filename)
+
+  in_circle = count_in_circle(n)
+  in_circle = in_circle + in_old   ! cumulative count inside circle
+  n         = n + n_old            ! cumulative sample count
+
+  pi_est   = (4.0_real64 * in_circle) / n
+  error    = abs(pi_est - EXACT_PI)
+  stderror = 4.0_real64 * sqrt(p * (1.0_real64 - p) / n)
+
+  write(*, '("pi estimated as ",f18.16," from ",i12," samples.")') pi_est, n
+  write(*, '("Error = ",g18.8,"  standard error = ",g18.8)')       error, stderror
+
+  call save_state(filename, in_circle, n)
+
+contains
+
+  ! --------------------------------------------------------------------------
+  integer(int32) function count_in_circle(n_samples)
+    ! Count how many uniform random points in [-1,1]^2 fall inside the
+    ! unit circle.  Uses the SPRNG simple interface (SIMPLE_SPRNG defined).
+    integer(int32), intent(in) :: n_samples
+    integer(int32) :: i, inside
+    real(real64)   :: x, y
+
+    inside = 0
+    do i = 1, n_samples
+      x = 2.0_real64 * sprng() - 1.0_real64
+      y = 2.0_real64 * sprng() - 1.0_real64
+      if (x*x + y*y &lt; 1.0_real64) inside = inside + 1
+    end do
+    count_in_circle = inside
+  end function count_in_circle
+
+  ! --------------------------------------------------------------------------
+  subroutine initialize_run(gtype_in, n_new, in_prev, n_prev, fname)
+    ! Initialise SPRNG stream for a new run or restore from a checkpoint file.
+    integer(int32),    intent(in)  :: gtype_in
+    integer(int32),    intent(out) :: n_new, in_prev, n_prev
+    character(len=7),  intent(out) :: fname
+
+    integer(int32)                  :: seed, packed_size, junk
+    SPRNG_POINTER                   :: junkPtr
+    character(len=1)                :: first_char
+    character(len=1)                :: buf(MAX_PACKED_LENGTH)
+
+    print *, 'Enter 9 for a new run, or 2 to continue an old run:'
+    read(*, '(a1)') first_char
+    print *, 'Enter file name (7 characters) for checkpoint:'
+    read(*, '(a7)') fname
+    print *, 'Enter number of new samples:'
+    read(*,*)  n_new
+
+    if (first_char == '9') then
+      seed    = make_sprng_seed()
+      junkPtr = init_sprng(seed, CRAYLCG, gtype_in)
+      junk    = print_sprng()
+      in_prev = 0
+      n_prev  = 0
+    else
+      open(unit=31, file=fname, status='old', form='unformatted', &amp;
+           action='read')
+      read(31) in_prev, n_prev, packed_size, buf
+      close(31)
+      junkPtr = unpack_sprng(buf, gtype_in)
+    end if
+  end subroutine initialize_run
+
+  ! --------------------------------------------------------------------------
+  subroutine save_state(fname, in_circ, n_tot)
+    ! Serialise the current SPRNG stream state to a checkpoint file.
+    character(len=7), intent(in) :: fname
+    integer(int32),   intent(in) :: in_circ, n_tot
+
+    integer(int32)   :: packed_size
+    character(len=1) :: buf(MAX_PACKED_LENGTH)
+
+    packed_size = pack_sprng(buf)
+    open(unit=31, file=fname, status='replace', form='unformatted', &amp;
+         action='write')
+    write(31) in_circ, n_tot, packed_size, buf
+    close(31)
+  end subroutine save_state
+
+end program sprng_ex3</code></pre></div>
+    <p>Our solution (untested: it needs SPRNG; check <code>init_sprng</code>'s argument order in your version's manual):</p>
+    <div class="codebox"><div class="cb-tabs"><button data-lang="f90" data-file="sprng_pi_mpi.f90" class="on">Fortran</button><span class="fn">sprng_pi_mpi.f90</span><button class="copy">copy</button></div><pre data-lang="f90"><code>! sprng_pi_mpi.f90 -- Task 2.5: pi by hit-or-miss with SPRNG and MPI (SPRNG_EX2 + SPRNG_EX3 combined).
+! NOT TESTED here (needs a SPRNG installation). Same conventions as the course files SPRNG_EX2.f90:
+!   mpif90 -cpp -DUSE_MPI -I$SPRNG/include -o sprng_pi sprng_pi_mpi.f90 -L$SPRNG/lib -lsprng -lstdc++
+!   mpirun -np 4 ./sprng_pi
+! Check init_sprng's argument order in the manual of YOUR SPRNG version (2.0 and 5.0 differ).
+! The header may be called fsprng.h instead of sprng_f.h.
+#include "sprng_f.h"
+
+program sprng_pi_mpi
+  use mpi_f08
+  use iso_fortran_env, only: real64, int32, int64
+  implicit none
+  integer(int64), parameter :: n = 1000000_int64          ! points PER PROCESS
+  integer(int32), parameter :: seed = 985456376
+  SPRNG_POINTER :: stream
+  integer(int32) :: myid, nprocs, gtype, junk
+  integer(int64) :: i, hits, total
+  real(real64)   :: x, y, pi_est, p
+
+  call MPI_Init(); call MPI_Comm_rank(MPI_COMM_WORLD, myid); call MPI_Comm_size(MPI_COMM_WORLD, nprocs)
+#include "genf_types_menu.h"
+  gtype = 0                                               ! 0 = LFG; try 0..5 and compare
+  stream = init_sprng(gtype, myid, nprocs, seed, SPRNG_DEFAULT)   ! stream myid of nprocs, SAME seed
+  if (myid == 0) junk = print_sprng(stream)
+
+  hits = 0
+  do i = 1, n
+    x = sprng(stream); y = sprng(stream)
+    if (x*x + y*y &lt; 1.0_real64) hits = hits + 1
+  end do
+  call MPI_Reduce(hits, total, 1, MPI_INTEGER8, MPI_SUM, 0, MPI_COMM_WORLD)
+  if (myid == 0) then
+    pi_est = 4*real(total, real64)/(real(n, real64)*nprocs)
+    p = pi_est/4
+    print '(a,i0,a,f10.6,a,f9.6)', 'processes = ', nprocs, '   pi = ', pi_est, &amp;
+          ' +- ', 4*sqrt(p*(1 - p)/(real(n, real64)*nprocs))     ! error falls as 1/sqrt(P N)
+  end if
+  junk = free_sprng(stream)
+  call MPI_Finalize()
+end program sprng_pi_mpi</code></pre></div>
+    <p>Tested alternative without SPRNG — leapfrog Park–Miller, same answer for any number of ranks:</p>
+    <div class="codebox"><div class="cb-tabs"><button data-lang="f90" data-file="pi_mpi_leapfrog.f90" class="on">Fortran</button><span class="fn">pi_mpi_leapfrog.f90</span><button class="copy">copy</button></div><pre data-lang="f90"><code>! pi_mpi_leapfrog.f90 -- pi by hit-or-miss with MPI, one stream per rank by LEAPFROG.
+!   mpif90 -O2 pi_mpi_leapfrog.f90 -o pi_mpi &amp;&amp; mpirun -np 4 ./pi_mpi
+! Generator: Park-Miller x_{k+1} = 16807 x_k mod (2^31 - 1). The serial sequence x_1, x_2, ... is dealt
+! out like cards, one POINT (two numbers) at a time: point k uses x_{2k+1}, x_{2k+2}, and rank r takes
+! points r, r+P, r+2P, ...  After a point the rank jumps 2P-1 steps with one multiplication by
+! A = 16807^(2P-1) mod m, computed once by repeated squaring. Point i of the run always uses the same two numbers, so the
+! total number of hits is the SAME for any number of ranks (compare -np 1, 2, 3, 4): random AND reproducible.
+! Products are &lt; 2^62: int64 arithmetic, no overflow, standard Fortran.
+program pi_mpi_leapfrog
+  use mpi_f08
+  use, intrinsic :: iso_fortran_env, only: int64, real64
+  implicit none
+  integer(int64), parameter :: m = 2147483647_int64, a = 16807_int64, seed = 20262027_int64
+  integer(int64), parameter :: npts = 2000000_int64          ! points of the whole run
+  integer(int64) :: aJ, x, hits, total, k
+  integer :: rank, nproc
+  real(real64) :: u, v, pi_est
+
+  call MPI_Init(); call MPI_Comm_rank(MPI_COMM_WORLD, rank); call MPI_Comm_size(MPI_COMM_WORLD, nproc)
+  aJ = powmod(a, 2_int64*nproc - 1)                          ! jump to this rank's next point
+  x = mod(powmod(a, 2_int64*rank + 1) * seed, m)             ! x_{2r+1}: first number of point r
+  hits = 0
+  do k = rank, npts - 1, nproc                               ! points k = r, r+P, r+2P, ...
+    u = real(x, real64)/m;  x = mod(a*x, m)                  ! x_{2k+1}
+    v = real(x, real64)/m;  x = mod(aJ*x, m)                 ! x_{2k+2}, then jump
+    if (u*u + v*v &lt; 1.0_real64) hits = hits + 1
+  end do
+  call MPI_Reduce(hits, total, 1, MPI_INTEGER8, MPI_SUM, 0, MPI_COMM_WORLD)
+  if (rank == 0) then
+    pi_est = 4*real(total, real64)/npts
+    print '(a,i0,a,i0,a,f10.6,a,f8.6)', 'ranks = ', nproc, '  hits = ', total, '  pi = ', pi_est, &amp;
+          ' +- ', 4*sqrt(pi_est/4*(1 - pi_est/4)/npts)
+  end if
+  call MPI_Finalize()
+
+contains
+
+  pure integer(int64) function powmod(b, e)                  ! b^e mod m by repeated squaring
+    integer(int64), intent(in) :: b, e
+    integer(int64) :: base, k
+    powmod = 1; base = b; k = e
+    do while (k &gt; 0)
+      if (iand(k, 1_int64) == 1) powmod = mod(powmod*base, m)
+      base = mod(base*base, m); k = ishft(k, -1)
+    end do
+  end function powmod
+
+end program pi_mpi_leapfrog</code></pre></div>
+    <div class="oral">Why does the leapfrog give exactly the same number of hits for 1 and 7 ranks, while the SPRNG version gives a different (but equally valid) estimate for every number of processes? Which one would you use to debug a parallel code, and which for production?</div>
+  </div>
+</section>
+
+<!-- ================================================================== 10 -->
+<section class="lesson" data-title="Code lab" data-short="Code lab" data-badge="CODE" data-time="—" data-level="All"
+  data-sub="Every program of this laboratory, how to run it and what it prints.">
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>All files are in <code>Lab 3/code</code>. Fortran first (the language of the homework), Python to check the numbers.</p><p>Files from the course: <code>kiss.f90</code>, <code>test_kiss.f90</code>, <code>SPRNG_EX1–3.f90</code>. Written for this page: everything else.</p></div>
+    <div class="s-key">Compile kiss.f90 before any program that uses it; compile with -std=f2008 to catch non-standard code.</div>
+    <ul class="s-learn"><li>How to run each file</li><li>The course module kiss and its tests</li><li>The modern ran2/ran3</li><li>The Python checks</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv code">CODE</span>How to run</h2>
+    <div class="codebox"><div class="cb-tabs"><button data-lang="f90" data-file="" class="on">Fortran</button><button data-lang="py" data-file="" class="">Python</button><span class="fn"></span><button class="copy">copy</button></div><pre data-lang="f90"><code># inside "Lab 3/code"
+gfortran -std=f2008 -O2 kiss.f90 test_kiss.f90 -o test_kiss &amp;&amp; ./test_kiss   # course module tests
+gfortran -std=f2008 -O2 kiss.f90 intrinsic_seed.f90 -o intrinsic_seed &amp;&amp; ./intrinsic_seed   # Task 1.1
+gfortran -std=f2008 -O2 kiss.f90 tasks_1_2_3.f90 -o tasks &amp;&amp; ./tasks                     # Tasks 1.2, 1.3
+gfortran -std=f2008 -O2 -c nr_rng.f90                                                    # ran2/ran3, F2008
+gfortran -O2 -fopenmp omp_streams.f90 -o omp_streams &amp;&amp; OMP_NUM_THREADS=4 ./omp_streams
+mpif90 -O2 pi_mpi_leapfrog.f90 -o pi_mpi &amp;&amp; mpirun -np 4 ./pi_mpi</code></pre><pre data-lang="py" hidden><code>python lcg_randu.py       # toy LCG periods, RANDU's 15 planes, Park-Miller check value
+python tasks_part1.py     # Tasks 1.2 and 1.3 in NumPy
+python pi_streams.py      # same seed vs spawned streams (about 10 s)
+python counter_repro.py   # Philox: the same hits for any P</code></pre></div>
+    <h2><span class="lv code">CODE</span>The course module <code>kiss.f90</code> and its tests</h2>
+    <div class="codebox"><div class="cb-tabs"><button data-lang="f90" data-file="kiss.f90" class="on">Fortran</button><span class="fn">kiss.f90</span><button class="copy">copy</button></div><pre data-lang="f90"><code>!=======================================================================
+! Module  : kiss
+! Purpose : Marsaglia's KISS pseudo-random generator (Fortran variant,
+!           four 32-bit seeds x, y, z, w), with an interface that
+!           mirrors the intrinsics RANDOM_NUMBER and RANDOM_SEED.
+!
+!   x &lt;- 69069*x + 1327217885              (mod 2^32)   LCG,  period 2^32
+!   y &lt;- y^(y&lt;&lt;13); y^(y&gt;&gt;17); y^(y&lt;&lt;5)                 SHR3, period 2^32-1
+!   z &lt;- 18000*(z &amp; 65535) + (z &gt;&gt; 16)                  MWC,  period 18000*2^15-1
+!   w &lt;- 30903*(w &amp; 65535) + (w &gt;&gt; 16)                  MWC,  period 30903*2^15-1
+!   kiss = x + y + (z &lt;&lt; 16) + w           (mod 2^32)
+!
+!   Period Nc = 2^32 (2^32-1) (18000*2^15-1) (30903*2^15-1)
+!             ~ 1.10e37 ~ 2^123.05   (component periods pairwise coprime)
+!
+! Public  : kiss_random(harvest)        impure elemental, generic:
+!                                       integer(int32), integer(int64),
+!                                       real(real32), real(real64)
+!           kiss_seed([size, put, get]) same semantics as RANDOM_SEED
+!           KISS_SEED_SIZE = 4
+!
+! Implementation notes
+!   * The state is kept in integer(int64) holding values in [0, 2^32-1]
+!     and every operation is masked to 32 bits.  No intermediate value
+!     exceeds 2^49, so the arithmetic NEVER overflows: it is standard-
+!     conforming, unlike the classic code that relies on wrap-around of
+!     32-bit signed integers (undefined behaviour for the optimiser).
+!   * The only processor-dependent step is the interpretation of a
+!     32-bit pattern with bit 31 set as a negative integer(int32)
+!     (two's complement).  test_kiss.f90 verifies it.
+!   * Not thread-safe: the state is a single module variable.
+!
+! Standard: Fortran 2008 (impure elemental, popcnt, error stop).
+! Ref.    : G. Marsaglia, A. Zaman (1993), "The KISS generator", FSU;
+!           G. Marsaglia (2003), J. Stat. Softw. 8(14), doi:10.18637/jss.v008.i14
+!           Integer-model checks and known-answer tests: test_kiss.f90
+!=======================================================================
+module kiss
+   use, intrinsic :: iso_fortran_env, only: int32, int64, real32, real64, &amp;
+                                            error_unit
+   implicit none
+   private
+
+   public :: kiss_random, kiss_seed
+
+   integer, parameter, public :: KISS_SEED_SIZE = 4
+
+   integer(int64), parameter :: M32 = 4294967295_int64     ! 2^32 - 1
+   integer(int64), parameter :: M31 = 2147483647_int64     ! 2^31 - 1
+   integer(int64), parameter :: M16 = 65535_int64          ! 2^16 - 1
+
+   ! MWC multipliers and the corresponding primes p = a*2^16 - 1
+   integer(int64), parameter :: AZ = 18000_int64, AW = 30903_int64
+   integer(int64), parameter :: PZ = AZ*65536_int64 - 1_int64   ! 1179647999
+   integer(int64), parameter :: PW = AW*65536_int64 - 1_int64   ! 2025259007
+
+   ! Default seeds (Marsaglia)
+   integer(int64), parameter :: X0 = 123456789_int64, Y0 = 362436069_int64, &amp;
+                                Z0 = 521288629_int64, W0 = 916191069_int64
+
+   ! Generator state, values in [0, 2^32-1]
+   integer(int64), save :: x = X0, y = Y0, z = Z0, w = W0
+
+   interface kiss_random
+      module procedure kiss_random_i32, kiss_random_i64, &amp;
+                       kiss_random_r32, kiss_random_r64
+   end interface kiss_random
+
+contains
+
+   !--------------------------------------------------------------------
+   ! Core step: advance the state, return the 32-bit output as an
+   ! unsigned value u in [0, 2^32-1] stored in an int64.
+   ! A subroutine (not a function) so that no compiler can merge or
+   ! reorder two calls appearing in the same expression.
+   !--------------------------------------------------------------------
+   subroutine kiss_next(u)
+      integer(int64), intent(out) :: u
+
+      x = iand(69069_int64*x + 1327217885_int64, M32)
+
+      y = ieor(y, iand(ishft(y, 13), M32))
+      y = ieor(y, ishft(y, -17))
+      y = ieor(y, iand(ishft(y, 5), M32))
+
+      z = AZ*iand(z, M16) + ishft(z, -16)
+      w = AW*iand(w, M16) + ishft(w, -16)
+
+      u = iand(x + y + ishft(iand(z, M16), 16) + w, M32)
+   end subroutine kiss_next
+
+   !--------------------------------------------------------------------
+   ! 32-bit pattern (0 &lt;= u &lt; 2^32) -&gt; integer(int32) with the same bits.
+   ! Uses only bit intrinsics: no out-of-range conversion.
+   !--------------------------------------------------------------------
+   elemental function u32_to_i32(u) result(i)
+      integer(int64), intent(in) :: u
+      integer(int32) :: i
+      i = int(iand(u, M31), int32)
+      if (btest(u, 31)) i = ibset(i, 31)
+   end function u32_to_i32
+
+   ! 32-bit pattern -&gt; default integer (bit copy if default is 32 bit)
+   elemental function u32_to_default(u) result(i)
+      integer(int64), intent(in) :: u
+      integer :: i
+      if (digits(0) &gt; 32) then
+         i = int(u)                 ! value fits: default integer &gt;= 64 bit
+      else
+         i = int(iand(u, M31))
+         if (btest(u, 31)) i = ibset(i, 31)
+      end if
+   end function u32_to_default
+
+   ! Is an MWC seed degenerate?  Iterate through the transient states
+   ! (carry &gt;= a, at most two steps) until s &lt;= p, then reject the two
+   ! fixed points 0 and p = a*2^16 - 1.
+   pure function mwc_bad(s, a, p) result(bad)
+      integer(int64), intent(in) :: s, a, p
+      logical :: bad
+      integer(int64) :: t
+      t = s
+      do while (t &gt; p)
+         t = a*iand(t, M16) + ishft(t, -16)
+      end do
+      bad = (t == 0_int64) .or. (t == p)
+   end function mwc_bad
+
+   !====================================================================
+   ! kiss_random: same calling sequence as RANDOM_NUMBER(HARVEST).
+   ! Impure elemental: for array arguments the elements are filled in
+   ! array element order (F2008 12.8.3), hence reproducibly.
+   !====================================================================
+
+   ! integer(int32): all 2^32 values equiprobable, [-2^31, 2^31-1]
+   impure elemental subroutine kiss_random_i32(harvest)
+      integer(int32), intent(out) :: harvest
+      integer(int64) :: u
+      call kiss_next(u)
+      harvest = u32_to_i32(u)
+   end subroutine kiss_random_i32
+
+   ! integer(int64): two draws, first = high word; [-2^63, 2^63-1]
+   impure elemental subroutine kiss_random_i64(harvest)
+      integer(int64), intent(out) :: harvest
+      integer(int64) :: hi, lo
+      call kiss_next(hi)
+      call kiss_next(lo)
+      harvest = ior(ishft(hi, 32), lo)
+   end subroutine kiss_random_i64
+
+   ! real(real32) in [0,1): top 24 bits of one draw, k*2^-24
+   impure elemental subroutine kiss_random_r32(harvest)
+      real(real32), intent(out) :: harvest
+      integer(int64) :: u
+      call kiss_next(u)
+      harvest = real(ishft(u, -8), real32)*2.0_real32**(-24)
+   end subroutine kiss_random_r32
+
+   ! real(real64) in [0,1): 27+26 = 53 bits from two draws, k*2^-53
+   impure elemental subroutine kiss_random_r64(harvest)
+      real(real64), intent(out) :: harvest
+      integer(int64) :: a, b
+      call kiss_next(a)
+      call kiss_next(b)
+      harvest = real(ior(ishft(ishft(a, -5), 26), ishft(b, -6)), real64) &amp;
+                *2.0_real64**(-53)
+   end subroutine kiss_random_r64
+
+   !====================================================================
+   ! kiss_seed: same interface and rules as RANDOM_SEED([SIZE,PUT,GET]).
+   !   no argument : reset to Marsaglia's default seeds (reproducible)
+   !   SIZE        : returns KISS_SEED_SIZE = 4
+   !   PUT(1:4)    : [x, y, z, w]; only the low 32 bits of each element
+   !                 are used (negative values = two's-complement pattern).
+   !                 Degenerate y, z, w are replaced by the defaults,
+   !                 with a warning on error_unit.
+   !   GET(1:4)    : current state [x, y, z, w] as 32-bit patterns;
+   !                 CALL kiss_seed(PUT=g) restores it exactly.
+   !--------------------------------------------------------------------
+   subroutine kiss_seed(size, put, get)
+      integer, intent(out), optional :: size
+      integer, intent(in),  optional :: put(:)
+      integer, intent(out), optional :: get(:)
+      integer(int64) :: s(KISS_SEED_SIZE)
+      integer :: nargs
+
+      nargs = count([present(size), present(put), present(get)])
+      if (nargs &gt; 1) error stop 'kiss_seed: at most one argument may be present'
+
+      if (nargs == 0) then
+         x = X0; y = Y0; z = Z0; w = W0
+         return
+      end if
+
+      if (present(size)) size = KISS_SEED_SIZE
+
+      if (present(put)) then
+         ! the dummy SIZE hides the intrinsic: use UBOUND
+         if (ubound(put, 1) &lt; KISS_SEED_SIZE) &amp;
+            error stop 'kiss_seed: PUT must have at least 4 elements'
+         s = iand(int(put(1:KISS_SEED_SIZE), int64), M32)
+         x = s(1)                          ! any value: LCG has full period
+         y = s(2)
+         if (y == 0_int64) then
+            write (error_unit, '(a)') 'kiss_seed: y = 0 is a fixed point of SHR3; default used'
+            y = Y0
+         end if
+         z = s(3)
+         if (mwc_bad(z, AZ, PZ)) then
+            write (error_unit, '(a)') 'kiss_seed: degenerate MWC seed z; default used'
+            z = Z0
+         end if
+         w = s(4)
+         if (mwc_bad(w, AW, PW)) then
+            write (error_unit, '(a)') 'kiss_seed: degenerate MWC seed w; default used'
+            w = W0
+         end if
+      end if
+
+      if (present(get)) then
+         if (ubound(get, 1) &lt; KISS_SEED_SIZE) &amp;
+            error stop 'kiss_seed: GET must have at least 4 elements'
+         get(1:KISS_SEED_SIZE) = u32_to_default([x, y, z, w])
+      end if
+   end subroutine kiss_seed
+
+end module kiss</code></pre></div>
+    <div class="codebox"><div class="cb-tabs"><button data-lang="f90" data-file="test_kiss.f90" class="on">Fortran</button><span class="fn">test_kiss.f90</span><button class="copy">copy</button></div><pre data-lang="f90"><code>!=======================================================================
+! test_kiss : regression and sanity tests for module kiss
+!
+!   1-9   integer/real model assumed by kiss (cf. Numerical Recipes F90,
+!         ran_init). The generator arithmetic never overflows; what is
+!         processor-dependent is the two's-complement reading of bit 31
+!         (int32 output, kiss_seed GET/PUT).
+!   10-11 known-answer tests against an independent uint32_t C code
+!   12    GET/PUT round trip
+!   13    real outputs in [0,1)
+!   14    degenerate seeds replaced by the defaults (warnings expected
+!         on stderr)
+!   then  diagnostics: array order, moments, byte chi-square, speed.
+!
+! Build : gfortran -std=f2008 -O2 kiss.f90 test_kiss.f90 -o test_kiss
+! Exit  : normal if all checks pass; otherwise prints the failed test
+!         number and terminates with ERROR STOP (non-zero exit status)
+!=======================================================================
+program test_kiss
+   use, intrinsic :: iso_fortran_env, only: int32, int64, real32, real64
+   use kiss
+   implicit none
+   integer(int64), parameter :: M32 = 4294967295_int64
+   integer :: st, n, k, g(4)
+   integer(int32), allocatable :: a(:)
+   integer(int32) :: m2(3,4)
+   integer(int64) :: cnt(0:255), i8
+   real(real64), allocatable :: r(:)
+   real(real64) :: chi2, t0, t1
+   integer, parameter :: N1 = 12, NR = 10000000
+
+   call model_and_kat_checks(st)
+   if (st /= 0) then
+      print '(a,i0,a)', 'FAILED: test ', st, ' (see header of test_kiss.f90)'
+      error stop 'test_kiss: checks failed'
+   end if
+   print '(a)', 'checks 1-14: all passed'
+
+   call kiss_seed(size=n);  print '(a,i0)', 'seed size = ', n
+
+   ! elemental on rank-2 array: element order must equal sequential order
+   call kiss_seed(); allocate(a(N1)); call kiss_random(a)
+   call kiss_seed(); call kiss_random(m2)
+   print '(a,l1)', 'rank-2 array order == sequence: ', all(reshape(m2,[12]) == a)
+
+   ! real64 moments and byte chi-square on int32
+   allocate(r(NR)); call kiss_random(r)
+   print '(a,f10.7,a,f10.7)', 'real64 mean = ', sum(r)/NR, '  var*12 = ', &amp;
+         12*sum((r-0.5d0)**2)/NR
+   cnt = 0
+   deallocate(a); allocate(a(NR/4)); call kiss_random(a)
+   do k = 1, size(a)
+      cnt(iand(a(k),255_int32)) = cnt(iand(a(k),255_int32)) + 1
+      cnt(iand(ishft(a(k),-24),255_int32)) = cnt(iand(ishft(a(k),-24),255_int32)) + 1
+   end do
+   chi2 = sum((cnt - 2*size(a)/256d0)**2/(2*size(a)/256d0))
+   print '(a,f8.2,a)', 'chi2(low &amp; high byte, 255 dof) = ', chi2, '  (expect 255 +- 22.6)'
+
+   call kiss_random(i8); print '(a,i0)', 'int64 sample: ', i8
+   call kiss_seed(get=g); print '(a,4(1x,i0))', 'state: ', g
+
+   ! speed
+   call cpu_time(t0); call kiss_random(r); call cpu_time(t1)
+   print '(a,f7.2,a)', 'kiss_random   real64: ', 1d-6*NR/(t1-t0), ' M/s (2 draws each)'
+   call cpu_time(t0); call random_number(r); call cpu_time(t1)
+   print '(a,f7.2,a)', 'random_number real64: ', 1d-6*NR/(t1-t0), ' M/s'
+
+contains
+
+   ! 32-bit pattern (0 &lt;= u &lt; 2^32) -&gt; default integer with the same bits
+   elemental function pat(u) result(i)
+      integer(int64), intent(in) :: u
+      integer :: i
+      if (digits(0) &gt; 32) then
+         i = int(u)
+      else
+         i = int(iand(u, 2147483647_int64))
+         if (btest(u, 31)) i = ibset(i, 31)
+      end if
+   end function pat
+
+   ! default integer -&gt; unsigned 32-bit value in int64
+   elemental function u32(i) result(u)
+      integer, intent(in) :: i
+      integer(int64) :: u
+      u = iand(int(i, int64), M32)
+   end function u32
+
+   !--------------------------------------------------------------------
+   ! status = 0 if all pass, otherwise the number of the first failure.
+   ! Uses only the public interface; leaves the default seeds set.
+   !--------------------------------------------------------------------
+   subroutine model_and_kat_checks(status)
+      integer, intent(out) :: status
+      integer(int32) :: i32, hg, hgng, v(5)
+      integer :: g(4), g2(4), k
+      real(real64) :: r64(1000)
+      real(real32) :: r32(1000)
+      integer(int64), parameter :: Z0 = 521288629_int64, W0 = 916191069_int64
+
+      status = 0
+      tests: block
+         ! --- integer / real model ------------------------------------
+         if (bit_size(0_int32) /= 32 .or. bit_size(0_int64) /= 64) then
+            status = 1; exit tests
+         end if
+         hg = huge(0_int32)
+         if (hg /= 2147483647_int32 .or. digits(0) &lt; 31) then
+            status = 2; exit tests
+         end if
+         hgng = -hg - 1_int32
+         if (hgng &gt;= 0 .or. .not. btest(hgng, 31) .or. popcnt(hgng) /= 1 &amp;
+             .or. hgng + hg /= -1_int32) then
+            status = 3; exit tests
+         end if
+         if (ibset(0_int32, 31) /= hgng) then
+            status = 4; exit tests
+         end if
+         if (popcnt(-1_int32) /= 32 .or. not(0_int32) /= -1_int32 &amp;
+             .or. not(-1_int32) /= 0_int32) then
+            status = 5; exit tests
+         end if
+         if (not(hg) &gt;= 0 .or. not(hgng) /= hg) then
+            status = 6; exit tests
+         end if
+         if (ishft(-1_int32, -1) /= hg) then
+            status = 7; exit tests
+         end if
+         if (iand(int(-1_int32, int64), M32) /= M32) then
+            status = 8; exit tests
+         end if
+         if (radix(1.0_real64) /= 2 .or. digits(1.0_real64) &lt; 53 &amp;
+             .or. digits(1.0_real32) &lt; 24) then
+            status = 9; exit tests
+         end if
+
+         ! --- KAT: reference values from uint32_t C code --------------
+         call kiss_seed()
+         call kiss_random(v)
+         if (any(v /= [543309434_int32, -1498436620_int32, 355199769_int32, &amp;
+                       -1713890275_int32, 1417999232_int32])) then
+            status = 10; exit tests
+         end if
+         do k = 6, 1000000
+            call kiss_random(i32)
+         end do
+         call kiss_seed(get=g)
+         if (i32 /= -1968759687_int32 .or. any(u32(g) /= &amp;
+             [3378944981_int64, 596291974_int64, 1037731958_int64, 356503326_int64])) then
+            status = 11; exit tests
+         end if
+
+         ! --- get/put round trip --------------------------------------
+         call kiss_seed(get=g)
+         call kiss_random(v)
+         call kiss_seed(put=g)
+         call kiss_seed(get=g2)
+         call kiss_random(i32)
+         if (any(g2 /= g) .or. i32 /= v(1)) then
+            status = 12; exit tests
+         end if
+
+         ! --- real range ----------------------------------------------
+         call kiss_random(r64)
+         call kiss_random(r32)
+         if (any(r64 &lt; 0.0_real64) .or. any(r64 &gt;= 1.0_real64) .or. &amp;
+             any(r32 &lt; 0.0_real32) .or. any(r32 &gt;= 1.0_real32)) then
+            status = 13; exit tests
+         end if
+
+         ! --- degenerate seeds (fixed points and transients) -----------
+         print '(a)', 'test 14: the following seed warnings are expected'
+         call kiss_seed(put=pat([1_int64, 0_int64, 2359295998_int64, 4050518014_int64]))
+         call kiss_seed(get=g)
+         if (any(u32(g) /= [1_int64, 362436069_int64, Z0, W0])) then
+            status = 14; exit tests
+         end if
+         call kiss_seed(put=pat([1_int64, 1_int64, 1179647999_int64, 2025259007_int64]))
+         call kiss_seed(get=g)
+         if (u32(g(3)) /= Z0 .or. u32(g(4)) /= W0) then
+            status = 14; exit tests
+         end if
+      end block tests
+
+      call kiss_seed()               ! leave the default seeds set
+   end subroutine model_and_kat_checks
+
+end program test_kiss</code></pre></div>
+    <h2><span class="lv code">CODE</span><code>nr_rng.f90</code> — ran2 and ran3 in Fortran 2008</h2>
+    <div class="codebox"><div class="cb-tabs"><button data-lang="f90" data-file="nr_rng.f90" class="on">Fortran</button><span class="fn">nr_rng.f90</span><button class="copy">copy</button></div><pre data-lang="f90"><code>! nr_rng.f90 -- ran2 and ran3 of Numerical Recipes (Press et al.), rewritten in Fortran 2008.
+! Same numbers as the course module RNG.F90 (Fortran 77 style), but:
+!   * the state lives in a derived type you own (no hidden SAVE / DATA variables): several independent
+!     generators can coexist, e.g. one per OpenMP thread, and the state can be written to a file;
+!   * kinds from iso_fortran_env, intent on every argument, pure procedures, no labelled DO / CONTINUE;
+!   * ran2 returns real64 (the original returns a default REAL: only 24 bits of the 31 survive).
+!   gfortran -std=f2008 -O2 -c nr_rng.f90
+module nr_rng
+  use, intrinsic :: iso_fortran_env, only: int32, real64
+  implicit none
+  private
+  public :: ran2_state, ran2_init, ran2, ran3_state, ran3_init, ran3
+
+  ! ---- ran2: L'Ecuyer's two combined LCGs + Bays-Durham shuffle, period &gt; 2e18
+  integer(int32), parameter :: IM1 = 2147483563, IM2 = 2147483399, IMM1 = IM1 - 1, &amp;
+       IA1 = 40014, IA2 = 40692, IQ1 = 53668, IQ2 = 52774, IR1 = 12211, IR2 = 3791, &amp;
+       NTAB = 32, NDIV = 1 + IMM1/NTAB
+  real(real64), parameter :: AM = 1.0_real64/IM1, RNMX = 1.0_real64 - epsilon(1.0_real64)
+  type :: ran2_state
+    integer(int32) :: idum = 1, idum2 = 123456789, iy = 0, iv(NTAB) = 0
+  end type
+
+  ! ---- ran3: Knuth's subtractive generator (55 lags)
+  integer(int32), parameter :: MBIG = 1000000000, MSEED = 161803398
+  type :: ran3_state
+    integer(int32) :: ma(55) = 0, inext = 0, inextp = 31
+  end type
+
+contains
+
+  pure integer(int32) function schrage(x, a, q, r, m)     ! a*x mod m without overflow
+    integer(int32), intent(in) :: x, a, q, r, m
+    integer(int32) :: k
+    k = x/q
+    schrage = a*(x - k*q) - k*r
+    if (schrage &lt; 0) schrage = schrage + m
+  end function
+
+  pure subroutine ran2_init(s, seed)                     ! = the original's call with idum &lt; 0
+    type(ran2_state), intent(out) :: s
+    integer(int32), intent(in) :: seed
+    integer :: j
+    s%idum = max(abs(seed), 1); s%idum2 = s%idum
+    do j = NTAB + 8, 1, -1                               ! 8 warm-up steps, then fill the table
+      s%idum = schrage(s%idum, IA1, IQ1, IR1, IM1)
+      if (j &lt;= NTAB) s%iv(j) = s%idum
+    end do
+    s%iy = s%iv(1)
+  end subroutine
+
+  impure elemental subroutine ran2(s, x)
+    type(ran2_state), intent(inout) :: s
+    real(real64), intent(out) :: x
+    integer :: j
+    s%idum  = schrage(s%idum,  IA1, IQ1, IR1, IM1)
+    s%idum2 = schrage(s%idum2, IA2, IQ2, IR2, IM2)
+    j = 1 + s%iy/NDIV                                    ! shuffle: the previous output picks the slot
+    s%iy = s%iv(j) - s%idum2
+    s%iv(j) = s%idum
+    if (s%iy &lt; 1) s%iy = s%iy + IMM1
+    x = min(AM*s%iy, RNMX)                               ! never returns 1.0
+  end subroutine
+
+  pure subroutine ran3_init(s, seed)
+    type(ran3_state), intent(out) :: s
+    integer(int32), intent(in) :: seed
+    integer(int32) :: mj, mk
+    integer :: i, ii, k
+    mj = mod(MSEED - abs(seed), MBIG)
+    s%ma(55) = mj; mk = 1
+    do i = 1, 54
+      ii = mod(21*i, 55)
+      s%ma(ii) = mk
+      mk = mj - mk; if (mk &lt; 0) mk = mk + MBIG
+      mj = s%ma(ii)
+    end do
+    do k = 1, 4                                          ! "warm up" the table
+      do i = 1, 55
+        s%ma(i) = s%ma(i) - s%ma(1 + mod(i + 30, 55))
+        if (s%ma(i) &lt; 0) s%ma(i) = s%ma(i) + MBIG
+      end do
+    end do
+    s%inext = 0; s%inextp = 31
+  end subroutine
+
+  impure elemental subroutine ran3(s, x)
+    type(ran3_state), intent(inout) :: s
+    real(real64), intent(out) :: x
+    integer(int32) :: mj
+    s%inext = s%inext + 1;   if (s%inext == 56) s%inext = 1
+    s%inextp = s%inextp + 1; if (s%inextp == 56) s%inextp = 1
+    mj = s%ma(s%inext) - s%ma(s%inextp)
+    if (mj &lt; 0) mj = mj + MBIG
+    s%ma(s%inext) = mj
+    x = mj*(1.0_real64/MBIG)
+  end subroutine
+
+end module nr_rng</code></pre></div>
+    <h2><span class="lv code">CODE</span>Python checks</h2>
+    <div class="codebox"><div class="cb-tabs"><button data-lang="py" data-file="lcg_randu.py" class="on">Python</button><span class="fn">lcg_randu.py</span><button class="copy">copy</button></div><pre data-lang="py"><code>"""lcg_randu.py -- linear congruential generators and the RANDU disaster (Lab 3, Part 1).
+
+x_{k+1} = (a x_k + c) mod m,  u_k = x_k / m.
+RANDU: a = 65539 = 2^16 + 3, c = 0, m = 2^31.  Since a^2 = 6a - 9 (mod 2^31), every triple obeys
+9 u_k - 6 u_{k+1} + u_{k+2} = integer, so all points (u_k, u_{k+1}, u_{k+2}) lie on 15 planes.
+"""
+import numpy as np
+
+
+def lcg(a, c, m, seed, n):
+    x = np.empty(n, dtype=np.int64); x0 = seed
+    for i in range(n):
+        x0 = (a * x0 + c) % m
+        x[i] = x0
+    return x
+
+
+def period(a, c, m, seed):
+    """Brute force: steps until the seed comes back (small m only)."""
+    x, k = (a * seed + c) % m, 1
+    while x != seed:
+        x, k = (a * x + c) % m, k + 1
+    return k
+
+
+print("toy LCG periods, m = 16:")
+for a, c in ((5, 3), (5, 2), (3, 3), (13, 1)):
+    print(f"  a = {a:2d}, c = {c}: period {period(a, c, 16, 1):2d}   (Hull-Dobell full period needs c odd, a = 1 mod 4)")
+
+x = lcg(65539, 0, 2**31, 1, 30002)
+u = x / 2**31
+k = 9 * u[:-2] - 6 * u[1:-1] + u[2:]
+print("\nRANDU, 30000 triples:  9u_k - 6u_k+1 + u_k+2  takes the values", sorted(set(np.round(k).astype(int).tolist())))
+print("  max distance from an integer:", np.abs(k - np.round(k)).max().round(12), " -&gt; all triples lie on 15 planes")
+print(f"  RANDU period from seed 1: 2^{np.log2(period(65539, 0, 2**31, 1)):.0f}")
+
+pm = lcg(16807, 0, 2**31 - 1, 1, 10000)   # Park-Miller "minimal standard"
+print("\nPark-Miller x_10000 from seed 1 =", pm[-1], "(reference value 1043618065)")</code></pre></div>
+    <div class="codebox"><div class="cb-tabs"><button data-lang="py" data-file="counter_repro.py" class="on">Python</button><span class="fn">counter_repro.py</span><button class="copy">copy</button></div><pre data-lang="py"><code>"""counter_repro.py -- counter-based streams: the same answer for any number of processes (Lab 3, Part 2).
+
+Philox maps (key, counter) -&gt; random bits. Point i of the run uses counter block i, whoever computes it,
+so splitting N points over P workers in contiguous blocks gives bit-identical totals for every P.
+"""
+import numpy as np
+from numpy.random import Philox, Generator
+
+N, KEY = 1_200_000, 2026
+
+
+def hits_points(start, n):
+    """Point i uses block i exactly: random_raw gives 4 uint64 per block, we use 2 of them."""
+    bg = Philox(key=KEY); bg.advance(int(start))
+    raw = bg.random_raw(4 * n).reshape(n, 4)[:, :2]
+    xy = (raw &gt;&gt; np.uint64(11)) * 2.0 ** -53
+    return int(np.count_nonzero((xy ** 2).sum(1) &lt; 1.0))
+
+
+print("  P   total hits (counter-based)   total hits (per-rank seeds)")
+for P in (1, 2, 3, 8, 24):
+    edges = np.linspace(0, N, P + 1).astype(int)
+    c = sum(hits_points(a, b - a) for a, b in zip(edges[:-1], edges[1:]))
+    s = sum(int(np.count_nonzero((np.random.default_rng([KEY, r]).random((b - a, 2)) ** 2).sum(1) &lt; 1))
+            for r, (a, b) in enumerate(zip(edges[:-1], edges[1:])))
+    print(f" {P:2d}   {c:12d}                  {s:12d}")
+print("pi =", 4 * c / N)</code></pre></div>
+    <h2><span class="lv code">CODE</span>Your tasks</h2>
+    <div class="task"><b>TASK L3.1 — XORSHIFT32 IN FORTRAN</b>Write a pure function <code>step(y)</code> for xorshift (13, 17, 5) on an <code>integer(int64)</code> masked to 32 bits (copy the style of <code>kiss_next</code>). From y = 1 print the first three values (270369, 67634689, 2647435461) and check step(y ⊕ z) = step(y) ⊕ step(z).</div>
+    <div class="task"><b>TASK L3.2 — RANDU IN 3-D</b>Plot the triples of <code>lcg_randu.py</code> with matplotlib (3-D scatter) and rotate until the 15 planes appear. Repeat with <code>np.random.default_rng()</code>.</div>
+    <div class="task"><b>TASK L3.3 — KISS PER THREAD</b>kiss is not thread-safe. Turn its state into a derived type (as <code>nr_rng.f90</code> does for ran2) so that each OpenMP thread owns one, and seed thread t with <code>[x0+t, y0, z0, w0]</code>. Is that seeding safe? (Hint: section 5.)</div>
+    <div class="task"><b>TASK L3.4 — THE ERROR FALLS AS 1/√P</b>Run <code>pi_mpi_leapfrog</code> with npts = 10⁶ per rank and P = 1, 2, 4, 8; print |π̂ − π| and the error bar. Then give every rank the same first number: what happens?</div>
+  </div>
+</section>
+
+      </div>
+      <div class="view v-practice"><h1 style="margin:6px 0 2px">Practice</h1><p class="subtitle">Every exercise of this unit in one place. Answers are checked to about 1%; fractions like 1/3 are accepted.</p></div>
+      <div class="view v-code"><h1 style="margin:6px 0 2px">Code Lab</h1><p class="subtitle">Every Python and Fortran snippet of this unit, plus the hyperspectral project tasks. The full files are in the <code>code</code> folder next to this page.</p></div>
+      <div class="view v-sheet"><h1 style="margin:6px 0 2px">Cheatsheet</h1><p class="subtitle">All the formulas of this unit. Hover any symbol for its name, meaning and code.</p></div>
+    </div>
+  </main>
+  <aside class="right learnonly">
+    <div class="rcard">
+      <div class="rtop"><span id="r-step"></span><span class="badge" id="r-badge"></span></div>
+      <h2 id="r-title"></h2>
+      <div id="r-body"></div>
+      <div class="keyidea" id="r-key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3c.5 4 2 5.5 6 6-4 .5-5.5 2-6 6-.5-4-2-5.5-6-6 4-.5 5.5-2 6-6zM18.5 15.5c.2 1.6.9 2.3 2.5 2.5-1.6.2-2.3.9-2.5 2.5-.2-1.6-.9-2.3-2.5-2.5 1.6-.2 2.3-.9 2.5-2.5z"/></svg><b>KEY IDEA</b><span id="r-key-t"></span></div>
+      <div class="navbtns"><button class="btn back" id="r-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Back</button><button class="btn next" id="r-next"><span id="r-next-t">Next</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    </div>
+    <div class="rcard"><div class="rtop">YOU'LL LEARN</div><ul class="learn" id="r-learn"></ul></div>
+  </aside>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/katex/auto-render.min.js"></script>
+<script src="../assets/js/course.js"></script>
+<script src="../assets/js/plot.js"></script>
+<script src="../assets/js/symbols-common.js"></script>
+<script src="lab3.js"></script>
+<script src="../assets/js/app.js"></script>
+</body></html>

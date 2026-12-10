@@ -238,8 +238,51 @@
     button(root, text, on, cls = "") { const b = el("button", "btn " + cls, text); b.addEventListener("click", on); root.append(b); return b; },
     kpis(root, defs) { const box = el("div", "kpis"); const map = {}; defs.forEach(([k, label]) => { const d = el("div", "kpi", `<small>${label}</small><b>—</b>`); map[k] = d.querySelector("b"); box.append(d); }); root.append(box); return { set: (k, v) => { if (map[k]) map[k].textContent = v; } }; },
     legend(root, items) { const l = el("div", "legend"); items.forEach(([c, t]) => l.append(el("span", null, `<i style="background:${col(c)}"></i>${t}`))); root.append(l); return l; },
-    note(root, html) { const n = el("div", "note", html); root.append(n); return n; }
+    note(root, html) { const n = el("div", "note", html); root.append(n); return n; },
+
+    /* ---- animation player ---------------------------------------------------------
+       Continuous:  UI.player(root, { duration: 6, loop: true, on: (t) => draw(t) })      t in [0, duration] s
+       Discrete:    UI.player(root, { steps: 12, stepTime: 0.8, on: (k) => draw(k), label: (k) => "step " + k })
+       Returns { play(), pause(), toggle(), seek(t), get t(), playing }. Pauses itself when the widget is
+       hidden or the tab is in the background; starts paused if the reader prefers reduced motion. */
+    player(root, o) {
+      const discrete = o.steps != null, T = discrete ? o.steps : o.duration || 5, dt0 = discrete ? (o.stepTime || 0.8) : 0;
+      const bar = el("div", "player"); const pb = el("button", "btn primary pl-play", "▶"), rb = el("button", "btn pl-rs", "⟲");
+      const sb = discrete ? el("button", "btn pl-st", "⏭") : null;
+      const rng = el("input"); rng.type = "range"; rng.min = 0; rng.max = T; rng.step = discrete ? 1 : T / 500; rng.value = 0; rng.className = "pl-rng";
+      const lab = el("span", "pl-lab"); const sp = el("select", "pl-sp"); [["0.5", "0.5×"], ["1", "1×"], ["2", "2×"], ["4", "4×"]].forEach(([v, t]) => { const op = el("option", null, t); op.value = v; sp.append(op); }); sp.value = String(o.speed || 1);
+      bar.append(pb, rb); if (sb) bar.append(sb); bar.append(rng, lab, sp); (o.into || root).append(bar);
+      const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let t = 0, playing = false, last = 0, acc = 0, raf = 0;
+      const fmt = o.label || ((x) => discrete ? `step ${x} / ${T}` : `${x.toFixed(1)} / ${T} s`);
+      const render = () => { rng.value = t; lab.textContent = fmt(t); o.on && o.on(t); };
+      const frame = (now) => {
+        if (!playing) return;
+        if (!root.isConnected || !root.offsetParent || document.hidden) { last = now; raf = requestAnimationFrame(frame); return; }
+        const d = Math.min(0.1, (now - (last || now)) / 1000) * +sp.value; last = now;
+        if (discrete) { acc += d; if (acc >= dt0) { acc = 0; t += 1; } } else t += d;
+        if (t > T) { if (o.loop !== false) t = discrete ? 0 : t - T; else { t = T; render(); return api.pause(); } }
+        render(); raf = requestAnimationFrame(frame);
+      };
+      const api = {
+        play() { if (playing) return; if (t >= T && o.loop === false) t = 0; playing = true; last = 0; pb.textContent = "❚❚"; raf = requestAnimationFrame(frame); },
+        pause() { playing = false; cancelAnimationFrame(raf); pb.textContent = "▶"; },
+        toggle() { playing ? api.pause() : api.play(); },
+        seek(x) { t = Math.max(0, Math.min(T, discrete ? Math.round(x) : x)); render(); },
+        get t() { return t; }, get playing() { return playing; }, render
+      };
+      pb.addEventListener("click", api.toggle); rb.addEventListener("click", () => api.seek(0));
+      if (sb) sb.addEventListener("click", () => { api.pause(); api.seek(t >= T ? 0 : t + 1); });
+      rng.addEventListener("input", () => { api.pause(); api.seek(+rng.value); });
+      render(); if (o.autoplay !== false && !reduce) api.play();
+      return api;
+    }
   };
+  /* easing helpers for animations: M.ease.inOut(0..1), M.lerp(a, b, u), M.tween(t, t0, t1) -> 0..1 */
+  M.ease = { linear: (u) => u, inOut: (u) => u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2, out: (u) => 1 - (1 - u) ** 3, back: (u) => 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2 };
+  M.lerp = (a, b, u) => a + (b - a) * u;
+  M.tween = (t, t0, t1, ease = M.ease.inOut) => ease(Math.max(0, Math.min(1, (t - t0) / (t1 - t0))));
+
 
   window.M = M; window.Plot = Plot; window.UI = UI; window.col = col;
 })();

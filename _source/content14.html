@@ -1,0 +1,336 @@
+<!-- ================================================================== 1 -->
+<section class="lesson" data-title="Why a random walk?" data-short="Random walk" data-badge="CONCEPT" data-time="20 min" data-level="Beginner"
+  data-sub="Lecture 13 needed samples from the posterior; we can only evaluate it up to a constant. A walker that visits each place as often as the posterior is high gives us the samples.">
+  <div class="stage" data-widget="cloud"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Importance sampling (Lecture 13) collapses in many dimensions: almost every proposal point lands where the posterior is negligible. MCMC turns the problem around: instead of throwing independent points, take <b>small steps</b> from the last point, and accept or refuse each step so that, in the long run, the time spent in each region is proportional to the posterior there.</p><p>The widget runs such a walker on a banana-shaped target. Watch the cloud of visited points fill the banana.</p></div>
+    <div class="s-key">MCMC needs only ratios π(y)/π(x): the unknown normalisation (the evidence) cancels. The price is that consecutive samples are correlated.</div>
+    <ul class="s-learn"><li>What we want: samples from q(θ) = 𝓛π</li><li>Why independent sampling fails in d dimensions</li><li>The idea of a Markov chain sampler</li><li>Its two costs: burn-in and correlation</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv basic">BASIC</span>The problem</h2>
+    <x-f name="What we can evaluate" tag="THE PROBLEM">
+      p(\theta\mid x) = \frac{\h{q}{q(\theta)}}{\h{Z}{Z}},\qquad q(\theta)=\mathcal L(\theta)\,\pi(\theta),\qquad Z=\int q(\theta)\,\mathrm d\theta\ \text{unknown}
+      <note>Every summary (means, intervals, marginals) is an expectation 𝔼[g(θ)] — a Monte Carlo average if we have samples θ₁ … θ_N from p(θ | x). Inversion and rejection need the normalised density or an envelope; importance sampling needs a proposal close to the posterior. In the knee problem of Lecture 12 (d = 3) all of them work; in d = 10–100 none does.</note>
+    </x-f>
+    <h2><span class="lv basic">BASIC</span>The idea</h2>
+    <p>Build a sequence θ₀ → θ₁ → θ₂ → … in which each point depends only on the previous one (a <b>Markov chain</b>), designed so that the chain's long-run distribution is the posterior. Then, after a warm-up (<b>burn-in</b>), the points of the chain are samples of p(θ | x), and averages along the chain estimate expectations. Two questions organise the lecture: <i>why</i> does the chain converge to the right distribution (sections 2–4), and <i>how well</i> does it do it in practice (sections 5–9)?</p>
+    <x-mcq id="q14-1" answer="b" lvl="Basic">Why can Metropolis–Hastings sample a posterior whose evidence Z is unknown?
+      <opt>Because it estimates Z first</opt><opt>Because it only uses ratios q(y)/q(x), in which Z cancels</opt><opt>Because the prior is flat</opt>
+      <why>The acceptance probability contains π(y)/π(x) = q(y)/q(x): Z appears in numerator and denominator.</why></x-mcq>
+  </div>
+</section>
+
+<!-- ================================================================== 2 -->
+<section class="lesson" data-title="Markov chains converge" data-short="Markov chains" data-badge="CORE" data-time="30 min" data-level="Intermediate"
+  data-sub="A three-state chain: whatever the start, the probabilities settle on the stationary distribution, at a speed set by the second eigenvalue.">
+  <div class="stage" data-widget="markov3"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>The lecture's example: three states and a transition matrix T. Start with probabilities u₀ = (0.4, 0.5, 0.1); one step later they are u₀T, then u₀T², … The widget animates both the probabilities and one walker hopping between the states.</p><p>Change the start: the limit does not change.</p></div>
+    <div class="s-key">An irreducible, aperiodic chain forgets its start: uₙ = u₀Tⁿ → π, the left eigenvector of T with eigenvalue 1. The error shrinks like |λ₂|ⁿ.</div>
+    <ul class="s-learn"><li>Transition matrix and stochastic rows</li><li>Stationary distribution π = πT</li><li>Irreducible and aperiodic</li><li>Speed of convergence |λ₂|ⁿ</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv core">CORE</span>Transition matrix</h2>
+    <x-f name="Markov chain on a finite set" tag="DEFINITION">
+      \h{T}{T_{ij}} = P(x_{n+1}=j\mid x_n=i),\qquad \h{un}{u_{n+1}} = u_n T,\qquad u_n = u_0\,T^n
+      <note>Rows sum to 1. The lecture's matrix: T = [[0.5, 0.25, 0.25], [0.8, 0.12, 0.08], [0.3, 0.5, 0.2]], start u₀ = (0.4, 0.5, 0.1). Measured (<code>markov3.py</code>): u₂ = (0.531, 0.263, 0.206); u₅ already equals π to 10⁻⁴; every row of T⁶ is (0.540, 0.264, 0.195).</note>
+      <py>u = u0 @ np.linalg.matrix_power(T, n)</py>
+      <f90>u = u0;  do k = 1, n;  u = matmul(u, T);  end do</f90>
+    </x-f>
+    <x-ex id="e14-2a" ans="0.63" tol="0.001" lvl="Basic">With the matrix above and u₀ = (0.4, 0.5, 0.1), what is the probability of state 1 after one step?
+      <hint>(u₀T)₁ = 0.4·0.5 + 0.5·0.8 + 0.1·0.3.</hint><sol>0.2 + 0.4 + 0.03 = 0.63. The whole vector is u₁ = (0.63, 0.21, 0.16).</sol></x-ex>
+    <h2><span class="lv core">CORE</span>Stationary distribution and convergence</h2>
+    <x-f name="Stationary distribution" tag="LIMIT">
+      \h{pist}{\pi} = \pi\,T,\qquad \textstyle\sum_i\pi_i=1,\qquad \|u_n-\pi\|\sim|\h{lam2}{\lambda_2}|^n
+      <note>π is the left eigenvector of T for eigenvalue 1: here π = (0.5403, 0.2644, 0.1953). <b>Theorem</b>: if the chain is <b>irreducible</b> (every state reachable from every other) and <b>aperiodic</b> (no fixed cycle length), π exists, is unique, and u₀Tⁿ → π for every u₀. |λ₂| = 0.221 here, so after 6 steps the memory of the start is down to 0.221⁶ = 1.2 × 10⁻⁴.</note>
+      <py>w, V = np.linalg.eig(T.T); pi = np.real(V[:, np.argmin(abs(w - 1))]); pi /= pi.sum()</py>
+    </x-f>
+    <x-ex id="e14-2b" ans="0.75" tol="0.001" lvl="Intermediate">Two states with T = [[0.8, 0.2], [0.6, 0.4]]. Stationary probability of state 1?
+      <hint>Balance the flows: π₁·0.2 = π₂·0.6, with π₁ + π₂ = 1.</hint><sol>π₁ = 0.6/(0.2 + 0.6) = 0.75.</sol></x-ex>
+    <p>MCMC reverses the usual question: we <b>know</b> π (the posterior, up to a constant) and must <b>build</b> a T that has it as stationary distribution.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 3 -->
+<section class="lesson" data-title="Detailed balance" data-short="Balance" data-badge="CORE" data-time="20 min" data-level="Intermediate"
+  data-sub="A sufficient condition that is easy to impose: the probability flow from x to y equals the flow from y to x.">
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Stationarity is a global condition (sum over all states). Detailed balance is local: check it pair by pair. If it holds, stationarity follows in one line.</p><p>The three-state chain of section 2 is stationary but <b>not</b> reversible: detailed balance is sufficient, not necessary.</p></div>
+    <div class="s-key">π(x) T(x→y) = π(y) T(y→x) for every pair ⇒ π is stationary. Metropolis–Hastings is built to satisfy exactly this.</div>
+    <ul class="s-learn"><li>Detailed balance (reversibility)</li><li>Why it implies stationarity</li><li>A chain that is stationary but not reversible</li></ul>
+  </aside>
+  <div class="prose">
+    <x-f name="Detailed balance" tag="CONDITION">
+      \h{pist}{\pi}(x)\,T(x\to y) = \pi(y)\,T(y\to x)\quad\forall\,x,y
+      <note>Read it as “flow from x to y equals flow from y to x”. A chain that satisfies it is called <b>reversible</b>: run backwards, it looks the same.</note>
+    </x-f>
+    <x-steps title="Detailed balance ⇒ stationarity">
+      <step>Start from \((\pi T)(y) = \sum_x \pi(x)\,T(x\to y)\), the probability of being in y after one step.</step>
+      <step>Replace each term with detailed balance: \(\pi(x)T(x\to y) = \pi(y)T(y\to x)\).</step>
+      <step>Take π(y) out of the sum: \((\pi T)(y) = \pi(y)\sum_x T(y\to x)\).</step>
+      <step>The rows of T sum to 1, so \((\pi T)(y) = \pi(y)\): π is stationary. ∎</step>
+    </x-steps>
+    <p>Check on the chain of section 2: π₁T₁₂ = 0.5403 · 0.25 = 0.135, π₂T₂₁ = 0.2644 · 0.8 = 0.212. Different: there is a net flow 1 → 2 → 3 → 1 that circulates, yet π is stationary.</p>
+    <x-mcq id="q14-3" answer="c" lvl="Intermediate">The three-state chain has π₁T₁₂ = 0.135 and π₂T₂₁ = 0.212. Then…
+      <opt>π is not its stationary distribution</opt><opt>the chain does not converge</opt><opt>the chain converges to π but is not reversible: detailed balance is sufficient, not necessary</opt>
+      <why>Section 2 showed u₀Tⁿ → π. Stationarity only requires the total flow into each state to balance the total flow out, not each pair separately.</why></x-mcq>
+  </div>
+</section>
+
+<!-- ================================================================== 4 -->
+<section class="lesson" data-title="The Metropolis–Hastings algorithm" data-short="MH algorithm" data-badge="CORE" data-time="35 min" data-level="Intermediate"
+  data-sub="Propose a move, accept it with probability min(1, ratio), otherwise stay — and count the current point again.">
+  <div class="stage" data-widget="mhstep"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Metropolis et al. (1953), generalised by Hastings (1970). The widget runs one step at a time on a one-dimensional target: the proposal (orange), the ratio, the uniform number u, the decision. Rejected steps repeat the current point in the chain — that is not a bug, it is what makes the histogram right.</p></div>
+    <div class="s-key">Accept y with α = min(1, π(y)Q(x|y) / π(x)Q(y|x)); if rejected, x is recorded again. With a symmetric proposal Q cancels: α = min(1, π(y)/π(x)).</div>
+    <ul class="s-learn"><li>The four lines of MH</li><li>Why it satisfies detailed balance</li><li>Work in log space</li><li>Python and Fortran implementations</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv core">CORE</span>The algorithm</h2>
+    <ol><li>From the current point x, draw a candidate y ~ Q(y | x) (e.g. y = x + σ·N(0, 1)).</li>
+      <li>Compute the acceptance probability α(x, y).</li>
+      <li>Draw u ~ U(0, 1). If u &lt; α, move: x ← y. Otherwise stay at x.</li>
+      <li>Record x (also when it did not move) and repeat.</li></ol>
+    <x-f name="Acceptance probability" tag="MH">
+      \h{alpha}{\alpha}(x,y)=\min\!\left(1,\ \frac{\h{pist}{\pi}(y)\,\h{Qp}{Q}(x\mid y)}{\pi(x)\,Q(y\mid x)}\right)\ \xrightarrow{\ Q\ \text{symmetric}\ }\ \min\!\left(1,\frac{\pi(y)}{\pi(x)}\right)
+      <note>Moves uphill are always accepted; downhill moves are accepted with probability equal to the ratio. Compute in logs: ln u &lt; ln π(y) − ln π(x). A likelihood of 3199 periodogram bins is ~e^(−20000): its ratio would underflow, its log difference is a small number. A point outside the prior has ln π = −∞ and is never accepted.</note>
+      <py>
+      y = x + scale * (L @ rng.standard_normal(d))     # symmetric proposal
+      if np.log(rng.random()) < logpost(y) - lp:       # accept?
+          x, lp = y, logpost(y)
+      chain[t] = x                                      # rejected: x counted again
+      </py>
+      <f90>
+      y = x + s * matmul(L, z)
+      call random_number(u)
+      if (log(1.0_dp - u) < logpost(y) - lpx) then
+        x = y;  lpx = logpost(y);  nacc = nacc + 1
+      end if
+      </f90>
+    </x-f>
+    <x-steps title="Why MH satisfies detailed balance (x ≠ y)">
+      <step>The transition density is “propose, then accept”: \(T(x\to y) = Q(y\mid x)\,\alpha(x,y)\).</step>
+      <step>Suppose \(\pi(y)Q(x\mid y) \le \pi(x)Q(y\mid x)\). Then \(\alpha(x,y) = \dfrac{\pi(y)Q(x\mid y)}{\pi(x)Q(y\mid x)}\) and \(\alpha(y,x) = 1\).</step>
+      <step>Left side: \(\pi(x)T(x\to y) = \pi(x)Q(y\mid x)\cdot\dfrac{\pi(y)Q(x\mid y)}{\pi(x)Q(y\mid x)} = \pi(y)Q(x\mid y)\).</step>
+      <step>Right side: \(\pi(y)T(y\to x) = \pi(y)Q(x\mid y)\cdot 1\). Equal. The other case is symmetric. ∎</step>
+      <step>Rejections only add probability to “stay at x”, which does not enter detailed balance for x ≠ y. Only ratios of π appear: Z is never needed.</step>
+    </x-steps>
+    <x-ex id="e14-4a" ans="0.6065" tol="0.001" lvl="Basic">Target π(x) ∝ e^(−x²/2), symmetric proposal, x = 0, candidate y = 1. Acceptance probability?
+      <hint>min(1, π(1)/π(0)).</hint><sol>e^(−1/2) = 0.6065.</sol></x-ex>
+    <x-mcq id="q14-4" answer="a" lvl="Basic">A candidate is rejected. What goes into the chain at this step?
+      <opt>The current point x, again</opt><opt>Nothing: the step is skipped</opt><opt>The rejected candidate y</opt>
+      <why>Repeating x gives high-probability points the extra weight they deserve. Skipping rejected steps would sample the wrong distribution.</why></x-mcq>
+    <p>The full sampler in Fortran (<code>mh_knee.f90</code>, the knee posterior of Lecture 12, s = 1.4, 20 000 steps, 1000 burn-in) prints acceptance 0.310 and posterior means (−3.0187, 0.0993, 0.9024) with standard deviations (0.0166, 0.0861, 0.1036) — the same, within the errors, as the Python chains (means −3.0192, 0.1036, 0.8996).</p>
+  </div>
+</section>
+
+<!-- ================================================================== 5 -->
+<section class="lesson" data-title="Choosing the proposal" data-short="Proposal" data-badge="CORE" data-time="30 min" data-level="Intermediate"
+  data-sub="Too small: the walker crawls. Too large: it never moves. On two peaks, the wrong step size samples the wrong distribution — and nothing in one chain tells you.">
+  <div class="stage" data-widget="bimodal"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Target 0.7 N(−1.5, 0.5²) + 0.3 N(1.5, 0.5²), random-walk proposal y = x + σ·N(0, 1), 5000 steps from the big peak. Move the σ slider: at σ = 0.1 the small peak (30% of the probability) is never visited, yet the trace looks perfectly stationary.</p></div>
+    <div class="s-key">Acceptance near 1 is not good news. Aim for 0.2–0.5; with a Gaussian proposal N(0, s²C), C the posterior covariance, s ≈ 2.38/√d.</div>
+    <ul class="s-learn"><li>The step-size trade-off</li><li>Slow exploration on two peaks</li><li>The knee: scale vs τ and N_eff</li><li>The 2.38/√d rule</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv core">CORE</span>Two peaks</h2>
+    <p>Measured with <code>mcmc_bimodal.py</code> (5000 steps from x = −1.5; the lecture's run gives similar numbers):</p>
+    <table><tr><th>σ</th><th>0.02</th><th>0.1</th><th>0.5</th><th>1.0</th><th>3.0</th></tr>
+      <tr><td>acceptance</td><td>0.99</td><td>0.93</td><td>0.70</td><td>0.52</td><td>0.30</td></tr>
+      <tr><td>jumps between peaks</td><td>0</td><td>1</td><td>16</td><td>110</td><td>526</td></tr>
+      <tr><td>time in small peak (true 0.30)</td><td>0.00</td><td>0.12</td><td>0.17</td><td>0.21</td><td>0.30</td></tr></table>
+    <p>Detailed balance guarantees the right distribution only as t → ∞; it says nothing about how long that takes. Hence: <b>every MCMC result needs a convergence diagnostic and an error bar that accounts for the correlation between steps</b> (sections 6–7).</p>
+    <h2><span class="lv core">CORE</span>The knee: proposal N(0, s²C)</h2>
+    <p>C = F⁻¹, the inverse Fisher matrix (Laplace covariance) of Lecture 12, 20 000 steps from the maximum (<code>mcmc_knee.py</code>, τ of α):</p>
+    <table><tr><th>s</th><th>acceptance</th><th>τ</th><th>N<sub>eff</sub> of 20 000</th></tr>
+      <tr><td>0.1</td><td>0.93</td><td>363</td><td>55</td></tr><tr><td>0.4</td><td>0.75</td><td>37</td><td>535</td></tr>
+      <tr><td><b>1.4</b></td><td><b>0.31</b></td><td><b>10.4</b></td><td><b>1922</b></td></tr>
+      <tr><td>4</td><td>0.044</td><td>45</td><td>448</td></tr><tr><td>12</td><td>0.001</td><td>683</td><td>29</td></tr></table>
+    <p>With an <b>isotropic</b> proposal N(0, s²I), ignoring the very different widths and the correlations of the three parameters, the best N<sub>eff</sub> (worst parameter) is only 94: the shape of the proposal matters more than its size.</p>
+    <x-f name="Optimal scale for a Gaussian target" tag="RULE OF THUMB">
+      \h{sc}{s}\approx\frac{2.38}{\sqrt{\h{dd}{d}}},\qquad \text{acceptance}\to 0.234\ (d\to\infty)
+      <note>Roberts, Gelman &amp; Gilks (1997). d = 3: s ≈ 1.37, acceptance ≈ 0.3 — what we found by scanning. Adaptive MCMC estimates C from the chain itself during burn-in.</note>
+    </x-f>
+    <x-ex id="e14-5a" ans="1.374" tol="0.002" lvl="Basic">Optimal proposal scale for d = 3?
+      <hint>2.38/√3.</hint><sol>2.38/1.732 = 1.374.</sol></x-ex>
+  </div>
+</section>
+
+<!-- ================================================================== 6 -->
+<section class="lesson" data-title="Burn-in and the Gelman–Rubin R̂" data-short="Burn-in & R̂" data-badge="CORE" data-time="30 min" data-level="Intermediate"
+  data-sub="Start several chains far apart; they have converged when the spread between them equals the spread within them.">
+  <div class="stage" data-widget="rhat"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>The first part of a chain remembers where it started: discard it (burn-in). How much? Run K chains from dispersed points and compare the variance <b>between</b> the chains with the variance <b>within</b> each one. The widget runs four chains from the corners and plots R̂ as the chains grow.</p></div>
+    <div class="s-key">R̂ = √(V̂/W) → 1 when the chains agree. Require R̂ &lt; 1.01 (split chains) after discarding the burn-in. R̂ ≈ 1 is necessary, not sufficient: all chains can miss the same peak.</div>
+    <ul class="s-learn"><li>Burn-in</li><li>B, W, V̂ and R̂</li><li>Split R̂</li><li>R̂ on the knee</li></ul>
+  </aside>
+  <div class="prose">
+    <x-f name="Gelman–Rubin potential scale reduction" tag="DIAGNOSTIC">
+      \h{B}{B}=\frac{N}{K-1}\sum_{k=1}^K(\bar\theta_k-\bar\theta)^2,\quad \h{W}{W}=\frac1K\sum_{k=1}^K s_k^2,\quad \h{V}{\hat V}=\frac{N-1}{N}W+\frac{K+1}{KN}B,\quad \h{Rhat}{\hat R}=\sqrt{\hat V/W}
+      <note>K chains of N steps each; θ̄ₖ and sₖ² the mean and variance of chain k. W underestimates the posterior variance while chains have not mixed; V̂ overestimates it (dispersed starts): their ratio → 1 from above. <b>Split R̂</b>: cut each chain in half and treat the halves as 2K chains — it also catches a trend within each chain.</note>
+      <py>
+      means, var = c.mean(axis=1), c.var(axis=1, ddof=1)      # c: [K, N]
+      B = N / (K - 1) * np.sum((means - means.mean())**2)
+      W = var.mean();  V = (N - 1) / N * W + (K + 1) / (K * N) * B
+      Rhat = np.sqrt(V / W)
+      </py>
+    </x-f>
+    <x-steps title="R̂ by hand: K = 4 chains, N = 1000">
+      <step>Within-chain variances average to W = 1.00; the chain means have variance 0.04 around the grand mean, so B = 1000 · 0.04 = 40.</step>
+      <step>V̂ = (999/1000)·1.00 + (5/4000)·40 = 0.999 + 0.050 = 1.049.</step>
+      <step>R̂ = √1.049 = 1.024: above 1.01, run longer.</step>
+    </x-steps>
+    <x-ex id="e14-6a" ans="1.0242" tol="0.0005" lvl="Intermediate">Compute R̂ for K = 4, N = 1000, W = 1.00, B = 40.
+      <hint>V̂ = (N−1)/N·W + (K+1)/(KN)·B.</hint><sol>V̂ = 0.999 + 0.05 = 1.049, R̂ = 1.0242.</sol></x-ex>
+    <p>Knee, four chains from the corners of the prior box, s = 1.4 (<code>mcmc_knee.py</code>), R̂ for (log₁₀σ², log₁₀f<sub>k</sub>, α) keeping the first N steps:</p>
+    <table><tr><th>N</th><th>50</th><th>200</th><th>1000</th><th>5000</th><th>20 000</th></tr>
+      <tr><td>R̂ (worst)</td><td>6.30</td><td>2.95</td><td>1.88</td><td>1.09</td><td>1.019</td></tr></table>
+    <p>Including the burn-in drags R̂ up for a long time. After discarding the first 1000 steps: R̂ = 1.0014, 1.0021, 1.0006 (split: 1.0013, 1.0017, 1.0008) — converged.</p>
+    <x-mcq id="q14-6" answer="b" lvl="Intermediate">Four chains all started inside the big peak of the two-peak target with σ = 0.1 give R̂ = 1.001. Conclusion?
+      <opt>Converged: the small peak must be negligible</opt><opt>Nothing certain: all chains can miss the same peak — start them dispersed, or run longer</opt><opt>R̂ is wrong for one-dimensional targets</opt>
+      <why>R̂ compares chains with each other. If none of them has found the second mode, they agree perfectly about the wrong distribution.</why></x-mcq>
+  </div>
+</section>
+
+<!-- ================================================================== 7 -->
+<section class="lesson" data-title="Autocorrelation, τ and the effective sample size" data-short="Autocorr. τ" data-badge="CORE" data-time="35 min" data-level="Intermediate"
+  data-sub="N correlated samples are worth N/τ independent ones. The error bar of an MCMC average must use τ — the naive σ/√N is too small.">
+  <div class="stage" data-widget="acf"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>Each MCMC sample is a small step from the previous one: consecutive samples are correlated, and the average converges more slowly than with independent samples. The autocorrelation function ρ(t) measures how fast the chain forgets; the integrated time τ turns it into one number.</p></div>
+    <div class="s-key">Error of an MCMC mean = σ √(τ/N). Thinning does not reduce it; it only saves disk space.</div>
+    <ul class="s-learn"><li>The autocorrelation function ρ(t)</li><li>Integrated autocorrelation time τ</li><li>N_eff and the MCMC error bar</li><li>Batch means, several chains, thinning</li></ul>
+  </aside>
+  <div class="prose">
+    <x-f name="Autocorrelation and effective sample size" tag="ERROR BAR">
+      \h{rho}{\rho(t)}=\frac{\mathrm{Cov}(\theta_n,\theta_{n+t})}{\mathrm{Var}(\theta)},\qquad \h{tau}{\tau}=1+2\sum_{t\ge1}\rho(t),\qquad \h{Neff}{N_{\rm eff}}=\frac{N}{\tau},\qquad \sigma_{\bar\theta}=\sigma\sqrt{\tau/N}
+      <note>The sum is cut at the smallest window M ≥ 5τ(M) (Sokal; emcee uses it): far-out ρ(t) is pure noise. For an AR(1) chain with ρ(t) = ρᵗ, τ = (1 + ρ)/(1 − ρ). Rule: run ≥ 50τ steps, so that τ itself is reliable.</note>
+      <py>
+      rho = acf(x)                              # FFT-based, rho[0] = 1
+      taus = 2 * np.cumsum(rho) - 1             # tau(M) for every window M
+      M = np.argmin(np.arange(len(taus)) < 5 * taus)
+      tau = taus[M];  err = x.std() * np.sqrt(tau / len(x))
+      </py>
+    </x-f>
+    <x-ex id="e14-7a" ans="1000" tol="0.001" lvl="Basic">An AR(1)-like chain has ρ = 0.9 between consecutive steps. How many independent samples are 19 000 steps worth?
+      <hint>τ = (1 + ρ)/(1 − ρ) = 19.</hint><sol>N_eff = 19000/19 = 1000.</sol></x-ex>
+    <x-ex id="e14-7b" ans="3.45" tol="0.01" lvl="Basic">The knee chain has τ = 11.9 for α. By what factor is the true error larger than the naive σ/√N?
+      <hint>√τ.</hint><sol>√11.9 = 3.45: the naive error bar would be 3.4 times too small.</sol></x-ex>
+    <p>Knee, α, one chain of 19 000 steps after burn-in (<code>mcmc_knee.py</code>): τ = 11.9, N<sub>eff</sub> = 1603. Error of the mean: naive σ/√N = 0.0008; σ√(τ/N) = 0.0026; batch means (50 blocks) 0.0023; spread of the means of the 4 chains 0.0034 (only 4 numbers: itself uncertain). Thinning 1 in 5 → 0.0026, 1 in 20 → 0.0029: keeping fewer samples never helps the error.</p>
+    <x-think>Why does thinning not reduce the error of the mean, even though the thinned samples are less correlated? (Hint: what happens to N and to τ when you keep one sample in k?)</x-think>
+  </div>
+</section>
+
+<!-- ================================================================== 8 -->
+<section class="lesson" data-title="Goodman–Weare: the affine-invariant ensemble (emcee)" data-short="Goodman–Weare" data-badge="ADVANCED" data-time="35 min" data-level="Advanced"
+  data-sub="Many walkers propose moves along the lines that join them: the proposal takes the shape of the target by itself, whatever its stretch or tilt.">
+  <div class="stage" data-widget="stretch"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>A random-walk proposal must be told the shape of the posterior (section 5). Goodman &amp; Weare (2010) avoid that: an <b>ensemble</b> of walkers, each moving along the line through another walker, stretched by a random factor Z. Because the moves use differences between walkers, they adapt to any linear transformation of the target.</p><p>The widget runs 32 walkers on a long, thin, tilted Gaussian (correlation 0.98). The highlighted pair shows one stretch move.</p></div>
+    <div class="s-key">Affine invariance: the sampler behaves the same on π(x) and on π(Ax + b). Only one tuning parameter (a = 2). Implemented in the Python package emcee.</div>
+    <ul class="s-learn"><li>The stretch move</li><li>Its acceptance probability</li><li>Affine invariance, measured</li><li>Parallel version: red–blue split</li><li>emcee on the knee</li></ul>
+  </aside>
+  <div class="prose">
+    <x-f name="Stretch move (GW10)" tag="ENSEMBLE">
+      Y = X_j + \h{Zs}{Z}\,(X_k - X_j),\qquad g(z)\propto\frac{1}{\sqrt z}\ \text{on}\ \left[\tfrac1{\h{as}{a}},a\right],\qquad \alpha=\min\!\left(1,\ Z^{\,d-1}\frac{\pi(Y)}{\pi(X_k)}\right)
+      <note>Walker k moves along the line through a randomly chosen walker j ≠ k. The factor Z^(d−1) compensates for the stretching of volumes in d dimensions (the move is symmetric only in that sense). a = 2 is the default. Sample Z by inversion: Z = ((a − 1)u + 1)²/a.</note>
+      <py>
+      import emcee
+      sampler = emcee.EnsembleSampler(nwalkers, ndim, logpost)
+      sampler.run_mcmc(p0, 2000)
+      tau = sampler.get_autocorr_time()
+      flat = sampler.get_chain(discard=500, flat=True)
+      </py>
+    </x-f>
+    <x-ex id="e14-8a" ans="0.32" tol="0.001" lvl="Intermediate">d = 3, Z = 0.8, π(Y)/π(X_k) = 0.5. Acceptance probability of the stretch move?
+      <hint>min(1, Z^(d−1) · ratio).</hint><sol>0.8² · 0.5 = 0.32.</sol></x-ex>
+    <h2><span class="lv expert">ADVANCED</span>Affine invariance, measured</h2>
+    <p>Target π(x) ∝ exp(−(x₁ − x₂)²/2ε − (x₁ + x₂)²/2), ε = 0.01 (widths 0.071 and 0.707, correlation 0.98). <code>mcmc_gauss.py</code>, best isotropic MH vs emcee (τ, worst coordinate):</p>
+    <table><tr><th>target</th><th>isotropic MH (best step)</th><th>emcee</th></tr>
+      <tr><td>as above</td><td>τ = 51</td><td>τ = 31</td></tr>
+      <tr><td>x₁ stretched ×100</td><td>τ = 1163</td><td>τ = 35</td></tr></table>
+    <p>Stretching one axis multiplies MH's τ by more than 20; emcee does not notice. The cost: each walker needs its own burn-in, and on multimodal or very high-dimensional targets (d ≳ 50) ensemble moves degrade.</p>
+    <h2><span class="lv expert">ADVANCED</span>Parallel: red–blue split, and the knee</h2>
+    <p>Moving walkers one at a time is serial. Split the ensemble in two halves: update all “red” walkers in parallel using only “blue” ones as partners, then the reverse — detailed balance holds for each half. On the knee (32 walkers × 2000 steps, 3 s): acceptance 0.64, τ ≈ 35–37 per walker, posterior means (−3.0194, 0.1072, 0.9028), the same as MH; N<sub>eff</sub> ≈ 269 per 10⁴ likelihood evaluations.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 9 -->
+<section class="lesson" data-title="Gibbs sampling" data-short="Gibbs" data-badge="ADVANCED" data-time="25 min" data-level="Advanced"
+  data-sub="Sample one parameter at a time from its full conditional: no rejections, but strong correlations make it crawl.">
+  <div class="stage" data-widget="gibbs"></div>
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>When the conditional distribution of each parameter given the others is a known distribution, sample from it directly: x₁ | x₂, then x₂ | x₁, and so on. Every move is accepted. The widget shows the staircase path on a bivariate Gaussian: increase ρ and the steps shrink.</p></div>
+    <div class="s-key">Gibbs = MH with the conditional as proposal: α = 1 always. Its weakness is correlation: τ ≈ (1 + ρ²)/(1 − ρ²).</div>
+    <ul class="s-learn"><li>Full conditionals</li><li>Gibbs as a special MH</li><li>τ grows with the correlation</li></ul>
+  </aside>
+  <div class="prose">
+    <x-f name="Gibbs on a bivariate Gaussian (unit variances, correlation ρ)" tag="CONDITIONALS">
+      x_1\mid x_2\sim N(\h{rhoc}{\rho}\,x_2,\,1-\rho^2),\qquad x_2\mid x_1\sim N(\rho\,x_1,\,1-\rho^2),\qquad \tau\approx\frac{1+\rho^2}{1-\rho^2}
+      <note>Each sweep moves parallel to the axes, by about √(1 − ρ²): for ρ → 1 the chain crawls along the diagonal. Measured on 2 × 10⁵ sweeps (<code>mcmc_gauss.py</code>): ρ = 0, 0.5, 0.9, 0.98, 0.99 → τ = 1.0, 1.7, 9.3, 46.8, 103 (theory 1.0, 1.7, 9.5, 49.5, 99.5).</note>
+      <py>
+      s = np.sqrt(1 - rho**2)
+      x1 = rho * x2 + s * rng.standard_normal()
+      x2 = rho * x1 + s * rng.standard_normal()
+      </py>
+      <f90>
+      x1 = rho*x2 + s*z1
+      x2 = rho*x1 + s*z2          ! z1, z2 ~ N(0,1)
+      </f90>
+    </x-f>
+    <x-ex id="e14-9a" ans="9.526" tol="0.01" lvl="Basic">Expected τ of Gibbs sampling for ρ = 0.9?
+      <hint>(1 + 0.81)/(1 − 0.81).</hint><sol>1.81/0.19 = 9.53 (measured 9.3).</sol></x-ex>
+    <p>Gibbs shines in hierarchical models where the conditionals are standard (conjugate priors: JAGS, BUGS), and as a building block (one parameter by MH, another by Gibbs). Reparametrise to remove correlations before using it.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 10 -->
+<section class="lesson" data-title="Comparison, summary and code lab" data-short="Code lab" data-badge="CODE" data-time="—" data-level="All"
+  data-sub="Which sampler when, what to report with an MCMC result, and every program of the lecture with its tested output.">
+  <aside class="side-src" hidden>
+    <div class="s-text"><p>All files are in <code>14. Markov chain Monte Carlo/code</code>. <code>knee.py</code> is the model of Lecture 12, copied here so the folder is self-contained. Run <code>mcmc_knee.py</code> before the Fortran sampler: it writes the two data files the Fortran program reads.</p></div>
+    <div class="s-key">Report with every MCMC result: the sampler and its settings, the number of chains and steps, the burn-in, R̂, τ and N_eff, and error bars that use τ.</div>
+    <ul class="s-learn"><li>Comparison of the samplers</li><li>What to report</li><li>How to run each file</li><li>Tasks</li></ul>
+  </aside>
+  <div class="prose">
+    <h2><span class="lv core">SUMMARY</span>Which sampler?</h2>
+    <table><tr><th>method</th><th>needs</th><th>strengths</th><th>weaknesses</th></tr>
+      <tr><td>grid (L12)</td><td>q(θ)</td><td>exact, simple</td><td>K<sup>d</sup>: d ≤ 3–4</td></tr>
+      <tr><td>importance sampling (L13)</td><td>q(θ), a good proposal</td><td>independent samples, gives Z</td><td>weights collapse as d grows</td></tr>
+      <tr><td>Metropolis–Hastings</td><td>q(θ), a proposal scale and shape</td><td>general, simple, any d</td><td>tuning; correlated samples</td></tr>
+      <tr><td>Goodman–Weare (emcee)</td><td>q(θ), ~2d+ walkers</td><td>affine invariant, almost no tuning</td><td>multimodal or d ≳ 50</td></tr>
+      <tr><td>Gibbs</td><td>full conditionals</td><td>no rejections</td><td>crawls with correlations</td></tr></table>
+    <p>Known unknowns, to search for: Hamiltonian Monte Carlo and NUTS (Stan, PyMC), parallel tempering for multimodal targets, nested sampling (dynesty, MultiNest) for the evidence, adaptive Metropolis, slice sampling.</p>
+    <h2><span class="lv code">CODE</span>How to run</h2>
+    <x-code>
+      <py>
+      # inside "14. Markov chain Monte Carlo/code"
+      python markov3.py        # stationary distribution, T^n, |lambda_2|, detailed balance check
+      python mcmc_bimodal.py   # proposal scale on two peaks
+      python mcmc_knee.py      # knee: scale table, R-hat, tau, errors, emcee (pip install emcee); ~15 s
+      python mcmc_gauss.py     # isotropic MH vs emcee under stretching; Gibbs tau vs rho; ~10 s
+      </py>
+      <f90>
+      gfortran -O2 mh_knee.f90 -o mh_knee && ./mh_knee     # after mcmc_knee.py (reads knee_P.txt, knee_C.txt)
+      </f90>
+    </x-code>
+    <h2><span class="lv code">CODE</span>The building blocks — <code>mcmc_tools.py</code></h2>
+    <x-code py="mcmc_tools.py"/>
+    <h2><span class="lv code">CODE</span>The knee — <code>mcmc_knee.py</code> / <code>mh_knee.f90</code></h2>
+    <x-code py="mcmc_knee.py" f90="mh_knee.f90"/>
+    <h2><span class="lv code">CODE</span>Markov chain, two peaks, correlated targets</h2>
+    <x-code py="markov3.py"/>
+    <x-code py="mcmc_bimodal.py"/>
+    <x-code py="mcmc_gauss.py"/>
+    <h2><span class="lv code">CODE</span>Your tasks</h2>
+    <div class="task"><b>TASK 14.1 — ADAPTIVE PROPOSAL</b>In <code>mcmc_knee.py</code> start from C = I·10⁻⁴, run 2000 steps, replace C by the sample covariance of the chain, repeat three times. Compare the final N<sub>eff</sub> with the table of section 5.</div>
+    <div class="task"><b>TASK 14.2 — R̂ IN FORTRAN</b>Extend <code>mh_knee.f90</code> to run 4 chains from the corners of the prior box (a loop, or OpenMP with one generator per thread — Lab 3) and print R̂ for each parameter.</div>
+    <div class="task"><b>TASK 14.3 — τ IN FORTRAN</b>Write a function that computes ρ(t) directly (O(N·M)) and τ with the 5τ window. Check τ ≈ 12 for α.</div>
+    <div class="task"><b>TASK 14.4 — BREAK THE SAMPLER</b>Shorten the record (T = 8 s in <code>frequencies()</code>): the posterior hits the prior box. Look at the traces and the acceptance. What does R̂ say?</div>
+    <div class="task"><b>TASK 14.5 — THE HYPERSPECTRAL PROJECT</b>Sample the posterior of the unmixing abundances (a ≥ 0, Σa = 1) with emcee and compare with the importance sampling of Lesson 13.</div>
+  </div>
+</section>

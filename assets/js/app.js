@@ -16,6 +16,7 @@
   const enc = (f) => f.split("/").map(encodeURIComponent).join("/");
   const unitHref = (u) => ROOT + enc(u.folder) + "/index.html";
   const lbl = (u) => (u.label ? u.label + " " : u.id + ". ") + u.name;
+  const sbl = (u) => (u.label ? u.label + " " : u.id + ". ") + (u.short || u.name);
 
   /* ------------------------------------------------------------ icons */
   const ICON = {
@@ -45,7 +46,7 @@
     C.units.forEach((u) => {
       const cur = u.id === UNIT, nSeen = (seen[u.id] || []).length;
       if (u.status !== "ready") return;
-      h += `<div class="folder${cur ? " open" : ""}" data-unit="${u.id}">${ICON.chev}${ICON.folder(u.color)}<span class="nm">${lbl(u)}</span><span class="cnt">${nSeen}/${u.subs.length}</span></div><div class="subs">`;
+      h += `<div class="folder${cur ? " open" : ""}" data-unit="${u.id}">${ICON.chev}${ICON.folder(u.color)}<span class="nm" title="${lbl(u)}">${sbl(u)}</span><span class="cnt">${nSeen}/${u.subs.length}</span></div><div class="subs">`;
       (cur && sectionTitles ? sectionTitles : u.subs).forEach((t, i) => {
         const done = (seen[u.id] || []).includes(i);
         const href = cur ? `#s${i + 1}` : unitHref(u) + `#s${i + 1}`;
@@ -89,8 +90,18 @@
     if (T + r.height > innerHeight - 8) T = Math.max(8, y - r.height - 14);
     tip.style.left = L + "px"; tip.style.top = T + "px";
   }
-  document.addEventListener("mouseover", (e) => { if (pinned) return; const t = e.target.closest && e.target.closest("[data-s]"); if (t) showTip(t.dataset.s, e.clientX, e.clientY); });
-  document.addEventListener("mousemove", (e) => { if (!pinned && tip.classList.contains("show")) { if (!e.target.closest || !e.target.closest("[data-s]")) tip.classList.remove("show"); else place(e.clientX, e.clientY); } });
+  // hover symbols: pointer events (mouse/pen only), a 140 ms grace before hiding so the card does not flicker,
+  // click (or tap on touch screens) to pin / unpin, Escape to unpin
+  let hideT = 0;
+  const hideSoon = () => { if (!hideT) hideT = setTimeout(() => { hideT = 0; if (!pinned) tip.classList.remove("show"); }, 140); };
+  document.addEventListener("pointerover", (e) => { if (e.pointerType === "touch" || pinned) return; const t = e.target.closest && e.target.closest("[data-s]"); if (t) { clearTimeout(hideT); hideT = 0; showTip(t.dataset.s, e.clientX, e.clientY); } });
+  document.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch" || pinned || !tip.classList.contains("show")) return;
+    const onS = e.target.closest && e.target.closest("[data-s]"), onTip = e.target.closest && e.target.closest(".tip");
+    if (onS) { clearTimeout(hideT); hideT = 0; place(e.clientX, e.clientY); } else if (!onTip) hideSoon();
+  });
+  document.addEventListener("pointerleave", () => { if (!pinned) hideSoon(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tip.classList.contains("show")) { pinned = false; tip.classList.remove("pin", "show"); } });
   document.addEventListener("click", (e) => {
     const t = e.target.closest && e.target.closest("[data-s]");
     if (t && !pinned) { pinned = true; tip.classList.add("pin"); showTip(t.dataset.s, e.clientX, e.clientY); return; }
@@ -155,6 +166,14 @@
   document.addEventListener("click", (e) => { const b = e.target.closest(".ex .check"); if (b) checkEx(b.closest(".ex")); });
   document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.closest && e.target.closest(".ex-in")) checkEx(e.target.closest(".ex")); });
   $$(".ex[id]").forEach((ex) => { if (solved[ex.id]) ex.classList.add("solved"); });
+  document.addEventListener("click", (e) => {   // multiple choice (<x-mcq>)
+    const b = e.target.closest(".mcq-o"); if (!b) return;
+    const q = b.closest(".mcq"), ok = b.dataset.k === q.dataset.mcq, res = $(".ex-res", q);
+    $$(".mcq-o", q).forEach((x) => x.classList.remove("ok", "no")); b.classList.add(ok ? "ok" : "no");
+    res.className = "ex-res " + (ok ? "ok" : "no"); res.textContent = ok ? "✓ correct" : "✗ not this one — try again";
+    q.classList.toggle("solved", ok); if (ok) { const w = $(".mcq-why", q); if (w) w.open = true; if (q.id) { solved[q.id] = 1; store.set("solved", solved); } }
+  });
+
 
   /* ------------------------------------------------------------ lesson player */
   const sections = $$("section.lesson");
@@ -197,7 +216,7 @@
     markSeen(UNIT, i); renderSidebar(sections.map((x) => x.dataset.short || x.dataset.title));
     $$(".sub").forEach((a) => a.classList.toggle("on", a.closest(".subs").previousElementSibling.dataset.unit === UNIT && +a.dataset.i === i));
     history.replaceState(null, "", "#s" + (i + 1));
-    renderMath(s); initCode(s); initWidgets(s); renderMath($(".right"));
+    renderMath(s); initCode(s); initWidgets(s); renderMath($(".right")); if (typeof initSteps === "function") initSteps(s);
     if (scroll) window.scrollTo({ top: 0, behavior: "smooth" });
     body.classList.remove("nav");
   }
@@ -278,10 +297,31 @@
     if (e.key === "ArrowRight") show(cur + 1); else if (e.key === "ArrowLeft") show(cur - 1);
   });
 
+  /* ------------------------------------------------------------ step-by-step reveal (<x-steps>) */
+  function initSteps(root) {
+    $$(".xsteps:not([data-done])", root).forEach((xs) => {
+      xs.dataset.done = 1; const li = $$("li", xs), n = li.length; let k = 0, timer = null;
+      const lab = $(".xs-n", xs), play = $(".xs-play", xs);
+      const set = (j) => { k = Math.max(0, Math.min(n, j)); li.forEach((x, i) => { x.classList.toggle("in", i < k); x.classList.toggle("now", i === k - 1); }); lab.textContent = `${k} / ${n}`; if (k > 0) renderMath(li[k - 1]); };
+      const stop = () => { clearInterval(timer); timer = null; play.textContent = "▶ play"; };
+      $(".xs-next", xs).addEventListener("click", () => { stop(); set(k + 1); });
+      $(".xs-prev", xs).addEventListener("click", () => { stop(); set(k - 1); });
+      $(".xs-all", xs).addEventListener("click", () => { stop(); set(n); });
+      play.addEventListener("click", () => { if (timer) return stop(); if (k >= n) set(0); play.textContent = "❚❚ pause"; timer = setInterval(() => { if (k >= n) return stop(); set(k + 1); }, (+xs.dataset.delay || 1.6) * 1000); });
+      set(xs.dataset.start === "all" ? n : 1);
+    });
+  }
+  initSteps(document.body);
+  const _show = show; // re-run on section change
+  window.addEventListener("hashchange", () => initSteps(document.body));
+
+  /* ------------------------------------------------------------ optional tabs: hide views a unit does not use */
+  if (sections.length) $$(".tab[data-view]").forEach((t) => { const v = t.dataset.view; if (VIEWS[v] && !$$(VIEWS[v], $(".main")).some((x) => !x.closest(".view"))) t.classList.add("hidden"); });
+
   /* ------------------------------------------------------------ redraw on resize / theme */
   let rt; const redraw = () => $$("[data-widget]").forEach((w) => w._redraw && w.offsetParent && w._redraw());
   window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(redraw, 120); });
   window.addEventListener("themechange", redraw);
   renderMath(document.body); initCode(document.body);
-  window.APP = { show, hl, renderMath, store };
+  window.APP = { show: _show, hl, renderMath, store, initSteps };
 })();
